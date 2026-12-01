@@ -1,23 +1,30 @@
-import { Link } from 'react-router'
-import { useAuth } from '../context/AuthContext'
+import { Link } from "react-router";
+import { useAuth } from "../context/AuthContext";
 
 function Navbar() {
-  const { logout, user} = useAuth()
+  const { logout, user } = useAuth();
   return (
     <nav>
-      <Link to='/'>Homepage</Link> 
-      {user 
-      ? 
-      (<>
-      <Link to='/dashboard'>Dashboard</Link>
-      <button onClick={logout}>Sign Out</button>
-      </>) : 
-      (<>
-        <Link to='/sign-up'>Sign Up</Link>
-        <Link to='/sign-in'>Sign In</Link>
-      </>)}
+      <Link to="/">Events</Link>
+      {user ? (
+        <>
+          <Link to="/dashboard">Saved</Link>
+
+          {/* only the admin can see this link */}
+          {user.role === "admin" ? (
+            <Link to="/admin/events/new">+ New Event</Link>
+          ) : null}
+
+          <button onClick={logout}>Sign Out</button>
+        </>
+      ) : (
+        <>
+          <Link to="/sign-up">Sign Up</Link>
+          <Link to="/sign-in">Sign In</Link>
+        </>
+      )}
     </nav>
-  )
+  );
 }
 
-export default Navbar
+export default Navbar;
