@@ -2,7 +2,7 @@ import React from 'react'
 
 function Homepage() {
   return (
-    <div>Homepage</div>
+    <div className="text-3xl font-bold text-red-600">Homepage</div>
   )
 }
 
