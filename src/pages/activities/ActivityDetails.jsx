@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { getActivityById, deleteActivity } from "../../services/activityService";
 import { useAuth } from "../../context/AuthContext";
 import MenuList from "../../components/MenuList";
+import CommentSection from "../../components/CommentSection";
 
 function ActivityDetails() {
   const [activity, setActivity] = useState(null)
@@ -54,6 +55,7 @@ function ActivityDetails() {
           </button>
         </> : null}
       </> : null}
+      <CommentSection comments={activity?.comments || []} />
     </div>
   )
 }
