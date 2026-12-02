@@ -7,6 +7,9 @@ export async function getAllPlans(eventId) {
   return response.data;
 }
 
+// Backwards-compatible name used by plan list components.
+export const getPlans = getAllPlans;
+
 export async function getMyPlans(eventId) {
   const response = await api.get(`${plansUrl(eventId)}/mine`);
   return response.data;
@@ -29,6 +32,7 @@ export async function updatePlan(eventId, planId, planBody) {
 
 export async function deletePlan(eventId, planId) {
   const response = await api.delete(`${plansUrl(eventId)}/${planId}`);
+  return response.data;
 }
 
 export async function savePlan(eventId, planId) {
@@ -42,17 +46,21 @@ export async function unsavePlan(eventId, planId) {
 }
 
 export async function ratePlan(eventId, planId, starsBody) {
+  const body =
+    typeof starsBody === "number" ? { stars: starsBody } : starsBody;
   const response = await api.post(
     `${plansUrl(eventId)}/${planId}/stars`,
-    starsBody,
+    body,
   );
   return response.data;
 }
 
 export async function updatePlanRating(eventId, planId, starsBody) {
+  const body =
+    typeof starsBody === "number" ? { stars: starsBody } : starsBody;
   const response = await api.put(
     `${plansUrl(eventId)}/${planId}/stars`,
-    starsBody,
+    body,
   );
   return response.data;
 }

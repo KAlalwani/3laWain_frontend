@@ -22,17 +22,15 @@ function PlanDetails() {
   return (
     <div>
       <h1>PlanDetails</h1>
-      <p>{plans.descriptions}</p>
       <p>Average Rating: {plans.averageStars}</p>
       <p>Total Ratings: {plans.starsCount}</p>
 
       <h2>Activities</h2>
-      {plans.activities.map((oneActivity) => (
+      {plans.activities.map((oneActivity, index) => (
         <div key={oneActivity._id}>
           <h3>{oneActivity.name}</h3>
+          <p>{plans.descriptions?.[index] || "No description provided."}</p>
           <p>Location: {oneActivity.location}</p>
-          <p>Date: {oneActivity.date}</p>
-          <p>Time: {oneActivity.time}</p>
         </div>
       ))}
     </div>

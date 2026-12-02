@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { getEventById } from "../../services/eventService";
 import { deleteLocation } from "../../services/locationService";
 import { useAuth } from "../../context/AuthContext";
-import api from "../../services/api";
+import { getAllPlans } from "../../services/planService";
 import ActivityList from "../activities/ActivityList";
 import LocationForm from "../admin/LocationForm";
-
 function EventDetails() {
   const { eventId } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const [event, setEvent] = useState(null);
   const [plans, setPlans] = useState([]);
@@ -23,8 +23,8 @@ function EventDetails() {
         const data = await getEventById(eventId);
         setEvent(data.event);
 
-        const plansResponse = await api.get(`/events/${eventId}/plans`);
-        setPlans(plansResponse.data);
+        const plansResponse = await getAllPlans(eventId);
+        setPlans(plansResponse);
       } catch (err) {
         console.log(err);
         setError("Could not load this event");
@@ -185,6 +185,14 @@ function EventDetails() {
           ))}
         </ul>
       )}
+      <button
+        type="button"
+        onClick={() => {
+          navigate(`/events/${eventId}/plans/new`);
+        }}
+      >
+        Add Plan
+      </button>
       </main>
     </div>
   );

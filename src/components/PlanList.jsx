@@ -1,13 +1,13 @@
 import React from 'react'
 import {useState, useEffect} from 'react'
-import {getPlans} from '../services/planService'
+import {getAllPlans} from '../services/planService'
 import PlanCard from './PlanCard'
 
 function PlanList({ eventId }) {
 
   const [plans, setPlans] = useState([])
   async function fetchPlans() {
-    const response = await getPlans(eventId)
+    const response = await getAllPlans(eventId)
     setPlans(response)
 }
 
