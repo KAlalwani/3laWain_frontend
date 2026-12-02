@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { getEventById } from "../../services/eventService";
 import api from "../../services/api";
+import ActivityList from "../activities/ActivityList";
 
 function EventDetails() {
   const { eventId } = useParams();
@@ -73,22 +74,7 @@ function EventDetails() {
         ))}
       </ul> */}
 
-      <h2>Activities</h2>
-      {event.activities.length === 0 ? (
-        <p>No activities yet.</p>
-      ) : (
-        <ul>
-          {event.activities.map((oneActivity) => (
-            <li key={oneActivity._id}>
-              <Link to={`/events/${eventId}/activities/${oneActivity._id}`}>
-                {oneActivity.name}
-              </Link>{" "}
-              ({oneActivity.startTime} - {oneActivity.endTime}){" "}
-              {oneActivity.location}
-            </li>
-          ))}
-        </ul>
-      )}
+      <ActivityList />
 
       <h2>Plans</h2>
       {plans.length === 0 ? (
