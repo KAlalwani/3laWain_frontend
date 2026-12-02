@@ -108,7 +108,7 @@ function LocationForm({ locationId: locationIdProp, onSaved, onCancel }) {
 
   return (
     <div>
-      <h1>{isEditing ? "Edit Location" : "Create Location"}</h1>
+      <h1 className="mt-4 text-xl">{isEditing ? "Edit Location" : "Create Location"}</h1>
       <form onSubmit={handleSubmit}>
         {!isEditing ? (
           <label>
