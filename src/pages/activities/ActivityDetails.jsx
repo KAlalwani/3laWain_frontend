@@ -32,6 +32,7 @@ function ActivityDetails() {
   }, [eventId, activityId, refreshCount]);
 
   async function handleDeleteActivity() {
+    if (!window.confirm("Delete this activity?")) return;
     try {
       await deleteActivity(eventId, activityId);
       navigate(`/events/${eventId}`);
@@ -41,6 +42,7 @@ function ActivityDetails() {
   }
 
   async function handleDeleteItem(itemId) {
+    if (!window.confirm("Delete this item?")) return;
     try {
       await deleteItem(eventId, activityId, itemId);
       setRefreshCount((count) => count + 1);
@@ -101,6 +103,7 @@ function ActivityDetails() {
               </button>
               {showItemForm ? (
                 <ItemForm
+                  key={editingItemId ?? "new"}
                   itemId={editingItemId}
                   onSaved={handleItemSaved}
                   onCancel={() => {

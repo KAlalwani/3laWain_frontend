@@ -31,7 +31,7 @@ const SignInForm = () => {
       navigate('/dashboard');
     } catch (err) {
       console.log(`Error: ${err}`)
-      setError(err?.response?.data?.message);
+      setError(err.response?.data?.message || err.message);
     }
   };
 
