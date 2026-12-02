@@ -211,13 +211,13 @@ function EventDetails() {
     <div>
       <main>
         {photos.length ? (
-          <div>
+          <div className="mb-6 flex gap-3 overflow-x-auto">
             {photos.map((photo, index) => (
               <img
                 key={`${photo}-${index}`}
                 src={getMediaUrl(photo)}
                 alt={`${event.title} photo ${index + 1}`}
-                width="400"
+                className="h-72 rounded-xl object-cover"
               />
             ))}
           </div>
@@ -225,13 +225,13 @@ function EventDetails() {
 
         <h1>{event.title}</h1>
         {user?.role === "admin" ? (
-          <div>
-            <Link to={`/admin/events/${eventId}/edit`}>Edit event</Link>
+          <div className="my-3 flex flex-wrap items-center gap-3">
+            <Link to={`/admin/events/${eventId}/edit`} className="inline-block rounded-lg border border-teal-700 bg-white px-4 py-2 text-teal-700 hover:bg-teal-50">Edit event</Link>
             <button
               type="button"
               onClick={handleDeleteEvent}
               disabled={deletingEvent}
-              className="text-red-500 hover:text-red-700"
+              className="border-red-600 bg-white text-red-600 hover:bg-red-50"
             >
               {deletingEvent ? "Deleting..." : "Delete event"}
             </button>
@@ -262,7 +262,7 @@ function EventDetails() {
           </>
         ) : null}
 
-        <p>{event.description}</p>
+        <p className="mb-3">{event.description}</p>
         <p>Start Date: {new Date(event.startDate).toLocaleDateString()}</p>
         <p>End Date: {new Date(event.endDate).toLocaleDateString()}</p>
         <p>
@@ -271,8 +271,8 @@ function EventDetails() {
 
         {event.accommodations && event.accommodations.length > 0 ? (
           <>
-            <h3>Accommodations</h3>
-            <ul>
+            <h3 className="mt-4">Accommodations</h3>
+            <ul className="list-inside list-disc">
               {event.accommodations.map((oneAccommodation, index) => (
                 <li key={index}>{oneAccommodation}</li>
               ))}
@@ -287,7 +287,7 @@ function EventDetails() {
           ) : (
             <ul>
               {(event.locations || []).map((oneLocation) => (
-                <li key={oneLocation._id}>
+                <li key={oneLocation._id} className="mb-3 rounded-lg border border-slate-200 bg-white p-4">
                   <h3>{oneLocation.name || "Unnamed location"}</h3>
                   <p>GPS: {oneLocation.gps}</p>
                   {oneLocation.instructions?.length ? (
@@ -302,7 +302,7 @@ function EventDetails() {
                     </ul>
                   ) : null}
                   {user?.role === "admin" ? (
-                    <>
+                    <div className="mt-3 flex gap-2">
                       <button
                         type="button"
                         onClick={() => {
@@ -318,7 +318,7 @@ function EventDetails() {
                       >
                         Remove from event
                       </button>
-                    </>
+                    </div>
                   ) : null}
                 </li>
               ))}
@@ -359,8 +359,8 @@ function EventDetails() {
           ) : (
             <ul>
               {plans.map((onePlan) => (
-                <li key={onePlan._id}>
-                  <Link to={`/events/${eventId}/plans/${onePlan._id}`}>
+                <li key={onePlan._id} className="mb-3 rounded-lg border border-slate-200 bg-white p-4">
+                  <Link to={`/events/${eventId}/plans/${onePlan._id}`} className="text-teal-700 hover:underline">
                     {onePlan.activities.length} activities
                   </Link>{" "}
                   ⭐ {onePlan.averageStars} ({onePlan.starsCount})
