@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
 import { useAuth } from "../context/AuthContext";
 import { getSavedEvents } from "../services/eventService";
 import { getMyComments } from "../services/commentService";
@@ -34,6 +34,9 @@ function PlanList({ plans, emptyMessage }) {
             ) : (
               "Plan"
             )}
+            <p>
+              ⭐ {plan.averageStars ?? 0} ({plan.starsCount ?? 0} ratings)
+            </p>
             {plan.createdAt
               ? ` — created ${new Date(plan.createdAt).toLocaleDateString()}`
               : ""}
@@ -46,6 +49,7 @@ function PlanList({ plans, emptyMessage }) {
 
 function ProfilePage() {
   const { user } = useAuth();
+  const location = useLocation();
   const [profileData, setProfileData] = useState({
     savedEvents: [],
     savedPlans: [],
@@ -87,7 +91,7 @@ function ProfilePage() {
     }
 
     loadProfileData();
-  }, []);
+  }, [location.key]);
 
   return (
     <main>
@@ -119,6 +123,10 @@ function ProfilePage() {
             {profileData.savedEvents.map((event) => (
               <li key={event._id}>
                 <Link to={`/events/${event._id}`}>{event.title}</Link>
+                <p>
+                  ⭐ {event.averageStars ?? 0} (
+                  {event.starsCount ?? 0} ratings)
+                </p>
               </li>
             ))}
           </ul>

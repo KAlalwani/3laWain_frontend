@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useLocation, useParams } from "react-router";
 import { useAuth } from "../../context/AuthContext";
 import SaveButton from "../../components/SaveButton";
 import StarRating from "../../components/StarRating";
@@ -21,19 +21,21 @@ function PlanDetails() {
   const [actionError, setActionError] = useState("");
   const { eventId, planId } = useParams();
   const { user } = useAuth();
+  const location = useLocation();
 
   useEffect(() => {
     async function fetchPlan() {
       try {
         const response = await getPlanById(eventId, planId);
         setPlan(response.plan);
+        setError("");
       } catch (err) {
         setError(err.response?.data?.message || err.message);
       }
     }
 
     fetchPlan();
-  }, [eventId, planId]);
+  }, [eventId, planId, location.key]);
 
   useEffect(() => {
     if (!user) {
@@ -41,22 +43,39 @@ function PlanDetails() {
     }
 
     async function loadUserPlanStatus() {
-      try {
-        const [savedPlans, rating] = await Promise.all([
-          getSavedPlans(),
-          getMyPlanRating(eventId, planId),
-        ]);
-        setIsSaved(savedPlans.some((savedPlan) => savedPlan._id === planId));
-        setMyStars(rating);
-      } catch (err) {
-        setActionError(
-          err.response?.data?.message || "Could not load your plan status",
+      const [savedPlansResult, ratingResult] = await Promise.allSettled([
+        getSavedPlans(),
+        getMyPlanRating(eventId, planId),
+      ]);
+      const errors = [];
+
+      if (savedPlansResult.status === "fulfilled") {
+        setIsSaved(
+          savedPlansResult.value.some(
+            (savedPlan) => savedPlan._id === planId,
+          ),
+        );
+      } else {
+        errors.push(
+          savedPlansResult.reason.response?.data?.message ||
+            "Could not load saved plans",
         );
       }
+
+      if (ratingResult.status === "fulfilled") {
+        setMyStars(ratingResult.value);
+      } else {
+        errors.push(
+          ratingResult.reason.response?.data?.message ||
+            "Could not load your plan rating",
+        );
+      }
+
+      setActionError(errors.join(". "));
     }
 
     loadUserPlanStatus();
-  }, [eventId, planId, user]);
+  }, [eventId, planId, user, location.key]);
 
   async function handleSave() {
     try {
