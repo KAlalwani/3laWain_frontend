@@ -1,19 +1,18 @@
-import { useState, useEffect } from "react";
-import { Link, useLocation, useParams, Link, useNavigate } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useAuth } from "../../context/AuthContext";
 import SaveButton from "../../components/SaveButton";
 import StarRating from "../../components/StarRating";
 import {
-  getPlanById,
+  deletePlan,
   getMyPlanRating,
+  getPlanById,
   getSavedPlans,
   ratePlan,
   savePlan,
   unsavePlan,
   updatePlanRating,
 } from "../../services/planService";
-import { useAuth } from "../../context/AuthContext";
-import { deletePlan } from "../../services/planService";
 
 function PlanDetails() {
   const [plan, setPlan] = useState(null);
@@ -22,19 +21,9 @@ function PlanDetails() {
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
   const { eventId, planId } = useParams();
-    const navigate = useNavigate();
-
-  async function fetchPlan() {
-    const response = await getPlanById(eventId, planId);
-    setPlans(response.plan);
-  }
-
-  async function handleDelete() {
-    await deletePlan(eventId, planId);
-    navigate(`/events/${eventId}`);
-}
   const { user } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchPlan() {
@@ -70,7 +59,8 @@ function PlanDetails() {
         );
       } else {
         errors.push(
-          savedPlansResult.reason.response?.data?.message ||
+          savedPlansResult.reason?.response?.data?.message ||
+            savedPlansResult.reason?.message ||
             "Could not load saved plans",
         );
       }
@@ -79,7 +69,8 @@ function PlanDetails() {
         setMyStars(ratingResult.value);
       } else {
         errors.push(
-          ratingResult.reason.response?.data?.message ||
+          ratingResult.reason?.response?.data?.message ||
+            ratingResult.reason?.message ||
             "Could not load your plan rating",
         );
       }
@@ -131,12 +122,22 @@ function PlanDetails() {
           throw err;
         }
       }
+
       setMyStars(stars);
       setActionError("");
       const response = await getPlanById(eventId, planId);
       setPlan(response.plan);
     } catch (err) {
       setActionError(err.response?.data?.message || "Could not rate plan");
+    }
+  }
+
+  async function handleDelete() {
+    try {
+      await deletePlan(eventId, planId);
+      navigate(`/events/${eventId}`);
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Could not delete plan");
     }
   }
 
@@ -147,9 +148,10 @@ function PlanDetails() {
     return <p>Loading...</p>;
   }
 
-const isOwner = user && user._id === plans.owner;
+  const planOwnerId = plan.owner?._id || plan.owner;
+  const isOwner = user && String(planOwnerId) === String(user._id);
 
-return (
+  return (
     <main>
       <h1>Plan Details</h1>
       {plan.oneEvent ? (
@@ -157,8 +159,8 @@ return (
           Event: <Link to={`/events/${eventId}`}>{plan.oneEvent.title}</Link>
         </p>
       ) : null}
-      <p>Average Rating: {plan.averageStars}</p>
-      <p>Total Ratings: {plan.starsCount}</p>
+      <p>Average Rating: {plan.averageStars ?? 0}</p>
+      <p>Total Ratings: {plan.starsCount ?? 0}</p>
 
       {user ? (
         <>
@@ -177,26 +179,23 @@ return (
       )}
 
       <h2>Activities</h2>
-      {plan.activities.map((oneActivity, index) => (
-        <div key={oneActivity._id}>
-          <h3>{oneActivity.name}</h3>
+      {(plan.activities || []).map((activity, index) => (
+        <div key={activity._id || activity}>
+          <h3>{activity.name || "Activity"}</h3>
           <p>{plan.descriptions?.[index] || "No description provided."}</p>
-          <p>Location: {oneActivity.location}</p>
+          {activity.location ? <p>Location: {activity.location}</p> : null}
         </div>
       ))}
-      {isOwner && (
-    <div>
-        <Link to={`/events/${eventId}/plans/${planId}/edit`}>
-            Edit Plan
-        </Link>
 
-        <button onClick={handleDelete}>
+      {isOwner ? (
+        <div>
+          <Link to={`/events/${eventId}/plans/${planId}/edit`}>Edit Plan</Link>
+          <button type="button" onClick={handleDelete}>
             Delete Plan
-        </button>
-    </div>
-)}
-</main>
-
+          </button>
+        </div>
+      ) : null}
+    </main>
   );
 }
 

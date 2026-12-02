@@ -1,13 +1,13 @@
 // src/components/SignInForm/SignInForm.jsx
 
-import { useState, useContext } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router';
 
 import { signIn } from '../../services/authService';
 import { useAuth } from '../../context/AuthContext';
 
 
-const SignInForm = ({}) => {
+const SignInForm = () => {
   const {setUser} = useAuth()
   const navigate = useNavigate();
   const [error, setError] = useState('');
@@ -22,10 +22,6 @@ const SignInForm = ({}) => {
 
   }
 
-  async function handleSubmit(event){
-    event.preventDefault();
-
-  }
   async function handleSubmit(event){
     event.preventDefault();
     try {
@@ -70,7 +66,7 @@ const SignInForm = ({}) => {
         </div>
         <div>
           <button>Sign In</button>
-          <button onClick={() => navigate('/')}>Cancel</button>
+          <button type="button" onClick={() => navigate('/')}>Cancel</button>
         </div>
       </form>
     </main>

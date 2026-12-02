@@ -1,27 +1,40 @@
-import React from 'react'
-import {useState, useEffect} from 'react'
-import {getAllPlans} from '../services/planService'
-import PlanCard from './PlanCard'
+import { useEffect, useState } from "react";
+import { getAllPlans } from "../services/planService";
+import PlanCard from "./PlanCard";
 
 function PlanList({ eventId }) {
+  const [plans, setPlans] = useState([]);
+  const [error, setError] = useState("");
 
-  const [plans, setPlans] = useState([])
-  async function fetchPlans() {
-    const response = await getAllPlans(eventId)
-    setPlans(response)
-}
+  useEffect(() => {
+    let isCurrent = true;
 
-useEffect(() => {
-    fetchPlans()
-}, [eventId])
+    getAllPlans(eventId)
+      .then((response) => {
+        if (isCurrent) {
+          setPlans(response);
+          setError("");
+        }
+      })
+      .catch((err) => {
+        if (isCurrent) {
+          setError(err.response?.data?.message || err.message);
+        }
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [eventId]);
 
   return (
     <div>
-    {plans.map((onePlan) => (
-            <PlanCard key={onePlan._id} plan={onePlan} />
-        ))}
+      {error ? <p className="error">{error}</p> : null}
+      {plans.map((onePlan) => (
+        <PlanCard key={onePlan._id} plan={onePlan} />
+      ))}
     </div>
-  )
+  );
 }
 
-export default PlanList
+export default PlanList;

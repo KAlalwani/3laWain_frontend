@@ -5,9 +5,7 @@ import {
     createComment,
     deleteComment,
     getAllComments,
-    updateComment,
 } from "../services/commentService";
-import { useAuth } from "../context/AuthContext";
 import UpdateComment from "./UpdateComment";
 function CommentSection() {
     const [newComment, setNewComment] = useState({
@@ -30,7 +28,23 @@ function CommentSection() {
     }
 
     useEffect(() => {
-        loadComments();
+        let isCurrent = true;
+
+        getAllComments(eventId, activityId)
+            .then((fetchedComments) => {
+                if (isCurrent) {
+                    setComments(fetchedComments);
+                }
+            })
+            .catch((err) => {
+                if (isCurrent) {
+                    setError(err.response?.data?.message || err.message);
+                }
+            });
+
+        return () => {
+            isCurrent = false;
+        };
     }, [activityId, eventId]);
 
     async function handleCreateComment() {
