@@ -6,6 +6,7 @@ import {
     deleteComment,
     getAllComments,
 } from "../services/commentService";
+import { useAuth } from "../context/useAuth";
 import UpdateComment from "./UpdateComment";
 function CommentSection() {
     const [newComment, setNewComment] = useState({
@@ -18,6 +19,7 @@ function CommentSection() {
 
     const { activityId, eventId } = useParams();
     const { hash } = useLocation();
+    const { user } = useAuth();
 
     async function loadComments() {
         try {
@@ -131,22 +133,34 @@ function CommentSection() {
                 <p>No comments yet.</p>
             ) : (
                 <ul>
-                    {comments.map((comment) => (
+                    {comments.map((comment) => {
+                        const ownerId = comment.owner?._id ?? comment.owner;
+                        const isOwner =
+                            user && String(ownerId) === String(user._id);
+
+                        return (
                         <li key={comment._id} id={`comment-${comment._id}`}>
                             <p>{comment.description}</p>
                             <p>Stars: {comment.stars}</p>
 
-                            <div className="flex gap-2">
-                                <UpdateComment
-                                    comment={comment}
-                                    onUpdated={loadComments}
-                                />
-                                <button onClick={() => handleDeleteComment(comment._id)}>
-                                    Delete
-                                </button>
-                                
-                            </div>        </li>
-                    ))}
+                            {isOwner && (
+                                <div className="flex gap-2">
+                                    <UpdateComment
+                                        comment={comment}
+                                        onUpdated={loadComments}
+                                    />
+                                    <button
+                                        onClick={() =>
+                                            handleDeleteComment(comment._id)
+                                        }
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            )}
+                        </li>
+                        );
+                    })}
                 </ul>
             )}
         </div>
