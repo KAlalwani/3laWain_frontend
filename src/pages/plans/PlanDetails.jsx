@@ -161,7 +161,7 @@ function PlanDetails() {
       <h1>Plan Details</h1>
       {plan.oneEvent ? (
         <p>
-          Event: <Link to={`/events/${eventId}`}>{plan.oneEvent.title}</Link>
+          Event: <Link to={`/events/${eventId}`} className="text-teal-700 hover:underline">{plan.oneEvent.title}</Link>
         </p>
       ) : null}
       <p>Average Rating: {plan.averageStars ?? 0}</p>
@@ -187,13 +187,13 @@ function PlanDetails() {
         </>
       ) : (
         <p>
-          <Link to="/sign-in">Sign in</Link> to save or rate this plan.
+          <Link to="/sign-in" className="text-teal-700 hover:underline">Sign in</Link> to save or rate this plan.
         </p>
       )}
 
       <h2>Activities</h2>
       {(plan.activities || []).map((activity, index) => (
-        <div key={activity._id || activity}>
+        <div key={activity._id || activity} className="mb-3 rounded-lg border border-slate-200 bg-white p-4">
           <h3>{activity.name || "Activity"}</h3>
           <p>{plan.descriptions?.[index] || "No description provided."}</p>
           {activity.location ? <p>Location: {activity.location}</p> : null}
@@ -201,9 +201,9 @@ function PlanDetails() {
       ))}
 
       {isOwner ? (
-        <div>
-          <Link to={`/events/${eventId}/plans/${planId}/edit`}>Edit Plan</Link>
-          <button type="button" onClick={handleDelete}>
+        <div className="my-3 flex flex-wrap items-center gap-3">
+          <Link to={`/events/${eventId}/plans/${planId}/edit`} className="inline-block rounded-lg border border-teal-700 bg-white px-4 py-2 text-teal-700 hover:bg-teal-50">Edit Plan</Link>
+          <button type="button" className="border-red-600 bg-white text-red-600 hover:bg-red-50" onClick={handleDelete}>
             Delete Plan
           </button>
         </div>
