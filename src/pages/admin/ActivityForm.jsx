@@ -100,64 +100,65 @@ function ActivityForm() {
       <h1>{isEditing ? "Edit Activity" : "Create Activity"}</h1>
       <form onSubmit={handleSubmit}>
         <label>
-          Name
           <input name="name" value={form.name} onChange={handleChange} required />
         </label>
+        <br />
+        <label>Date:&emsp;</label>
+        <input
+          type="date"
+          name="startDate"
+          value={form.startDate}
+          onChange={handleChange}
+          required
+        />
+        <span>&emsp;to&emsp;</span>
+        <input
+          type="date"
+          name="endDate"
+          value={form.endDate}
+          onChange={handleChange}
+          required
+        />
+        <br />
+        <label>Time:&emsp;</label>
+
+        <input
+          type="time"
+          name="startTime"
+          value={form.startTime}
+          onChange={handleChange}
+          required
+        />
+        <span>&emsp;to&emsp;</span>
+
+        <input
+          type="time"
+          name="endTime"
+          value={form.endTime}
+          onChange={handleChange}
+          required
+        />
+        <br />
+
         <label>
-          Start date
-          <input
-            type="date"
-            name="startDate"
-            value={form.startDate}
-            onChange={handleChange}
-            required
-          />
+          Location: &emsp;
         </label>
-        <label>
-          End date
-          <input
-            type="date"
-            name="endDate"
-            value={form.endDate}
-            onChange={handleChange}
-            required
-          />
-        </label>
-        <label>
-          Start time
-          <input
-            type="time"
-            name="startTime"
-            value={form.startTime}
-            onChange={handleChange}
-            required
-          />
-        </label>
-        <label>
-          End time
-          <input
-            type="time"
-            name="endTime"
-            value={form.endTime}
-            onChange={handleChange}
-            required
-          />
-        </label>
-        <label>
-          Location
-          <input
+        <input
             name="location"
             value={form.location}
             onChange={handleChange}
             required
           />
-        </label>
+          <br />
+
         <label>
-          Menu item IDs
+          Menu item IDs &emsp;
+        </label>
           <input name="menu" value={form.menu} onChange={handleChange} required />
-        </label>
+<br />
         <label>
-          Categories:
+          Categories: &emsp;
+
           <input
             name="category"
             value={form.category}
@@ -165,10 +166,12 @@ function ActivityForm() {
             required
           />
         </label>
+        <br />
         <label>
-          Photo URLs
+          Photo URLs: &emsp;
           <input name="photo" value={form.photo} onChange={handleChange} required />
         </label>
+        <br />
         <button type="submit" disabled={loading}>
           {loading ? "Saving..." : isEditing ? "Save changes" : "Create activity"}
         </button>
