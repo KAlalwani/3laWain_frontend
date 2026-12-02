@@ -1,14 +1,85 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
-import { getEventById } from "../../services/eventService";
+import {
+  getEventById,
+  getSavedEvents,
+  saveEvent,
+  unsaveEvent,
+  rateEvent,
+  updateEventRating,
+} from "../../services/eventService";
 import api from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
+import SaveButton from "../../components/SaveButton";
+import StarRating from "../../components/StarRating";
 
 function EventDetails() {
   const { eventId } = useParams();
+  const { user } = useAuth();
   const [event, setEvent] = useState(null);
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [isSaved, setIsSaved] = useState(false);
+  const [myStars, setMyStars] = useState(0);
+  const [actionError, setActionError] = useState("");
+
+  useEffect(() => {
+    if (!user) return;
+
+    async function checkSaved() {
+      try {
+        const savedEvents = await getSavedEvents();
+        setIsSaved(savedEvents.some((oneEvent) => oneEvent._id === eventId));
+      } catch (err) {
+        console.log(err);
+      }
+    }
+
+    checkSaved();
+  }, [user, eventId]);
+
+  async function handleSave() {
+    try {
+      await saveEvent(eventId);
+      setIsSaved(true);
+      setActionError("");
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Could not save event");
+    }
+  }
+
+  async function handleUnsave() {
+    try {
+      await unsaveEvent(eventId);
+      setIsSaved(false);
+      setActionError("");
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Could not unsave event");
+    }
+  }
+
+  async function handleRate(stars) {
+    try {
+      try {
+        await rateEvent(eventId, stars);
+      } catch (err) {
+        if (err.response?.status === 409) {
+          await updateEventRating(eventId, stars);
+        } else {
+          throw err;
+        }
+      }
+      setMyStars(stars);
+      setActionError("");
+
+      // refresh average stars and count
+      const data = await getEventById(eventId);
+      setEvent(data.event);
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Could not rate event");
+    }
+  }
 
   useEffect(() => {
     async function fetchData() {
@@ -40,71 +111,84 @@ function EventDetails() {
       <h1>EventDetails</h1>
       {/* <ActivityCard activity={activity} /> */}
 
-    <main>
-      {image ? <img src={image} alt={event.title} width="400" /> : null}
+      <main>
+        {image ? <img src={image} alt={event.title} width="400" /> : null}
 
-      <h1>{event.title}</h1>
-      <p>{event.price === 0 ? "Free" : `${event.price} BHD`}</p>
-      <p>
-        ⭐ {event.averageStars} ({event.starsCount})
-      </p>
-      <p>{event.description}</p>
-      <p>Start Date: {new Date(event.startDate).toLocaleDateString()}</p>
-      <p>End Date: {new Date(event.endDate).toLocaleDateString()}</p>
-      <p>
-        Time: {event.startTime} - {event.endTime}
-      </p>
+        <h1>{event.title}</h1>
+        <p>{event.price === 0 ? "Free" : `${event.price} BHD`}</p>
+        <p>
+          ⭐ {event.averageStars} ({event.starsCount})
+        </p>
 
-      {event.accommodations && event.accommodations.length > 0 ? (
-        <>
-          <h3>Accommodations</h3>
-          <ul>
-            {event.accommodations.map((oneAccommodation, index) => (
-              <li key={index}>{oneAccommodation}</li>
-            ))}
-          </ul>
-        </>
-      ) : null}
+        {user ? (
+          <>
+            <SaveButton
+              isSaved={isSaved}
+              onSave={handleSave}
+              onUnsave={handleUnsave}
+            />
+            <StarRating value={myStars} onRate={handleRate} />
+            {actionError ? <p>{actionError}</p> : null}
+          </>
+        ) : null}
 
-      <h2>Locations</h2>
-      {/* <ul> //there is an error here
+        <p>{event.description}</p>
+        <p>Start Date: {new Date(event.startDate).toLocaleDateString()}</p>
+        <p>End Date: {new Date(event.endDate).toLocaleDateString()}</p>
+        <p>
+          Time: {event.startTime} - {event.endTime}
+        </p>
+
+        {event.accommodations && event.accommodations.length > 0 ? (
+          <>
+            <h3>Accommodations</h3>
+            <ul>
+              {event.accommodations.map((oneAccommodation, index) => (
+                <li key={index}>{oneAccommodation}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+
+        <h2>Locations</h2>
+        {/* <ul> //there is an error here
         {event.locations.map((oneLocation, index) => (
           <li key={index}>{oneLocation}</li>
         ))}
       </ul> */}
 
-      <h2>Activities</h2>
-      {event.activities.length === 0 ? (
-        <p>No activities yet.</p>
-      ) : (
-        <ul>
-          {event.activities.map((oneActivity) => (
-            <li key={oneActivity._id}>
-              <Link to={`/events/${eventId}/activities/${oneActivity._id}`}>
-                {oneActivity.name}
-              </Link>{" "}
-              ({oneActivity.startTime} - {oneActivity.endTime}){" "}
-              {oneActivity.location}
-            </li>
-          ))}
-        </ul>
-      )}
+        <h2>Activities</h2>
+        {event.activities.length === 0 ? (
+          <p>No activities yet.</p>
+        ) : (
+          <ul>
+            {event.activities.map((oneActivity) => (
+              <li key={oneActivity._id}>
+                <Link to={`/events/${eventId}/activities/${oneActivity._id}`}>
+                  {oneActivity.name}
+                </Link>{" "}
+                ({oneActivity.startTime} - {oneActivity.endTime}){" "}
+                {oneActivity.location}
+              </li>
+            ))}
+          </ul>
+        )}
 
-      <h2>Plans</h2>
-      {plans.length === 0 ? (
-        <p>No plans yet.</p>
-      ) : (
-        <ul>
-          {plans.map((onePlan) => (
-            <li key={onePlan._id}>
-              <Link to={`/events/${eventId}/plans/${onePlan._id}`}>
-                {onePlan.activities.length} activities
-              </Link>{" "}
-              ⭐ {onePlan.averageStars} ({onePlan.starsCount})
-            </li>
-          ))}
-        </ul>
-      )}
+        <h2>Plans</h2>
+        {plans.length === 0 ? (
+          <p>No plans yet.</p>
+        ) : (
+          <ul>
+            {plans.map((onePlan) => (
+              <li key={onePlan._id}>
+                <Link to={`/events/${eventId}/plans/${onePlan._id}`}>
+                  {onePlan.activities.length} activities
+                </Link>{" "}
+                ⭐ {onePlan.averageStars} ({onePlan.starsCount})
+              </li>
+            ))}
+          </ul>
+        )}
       </main>
     </div>
   );
