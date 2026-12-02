@@ -11,6 +11,8 @@ import {
 import { deleteLocation } from "../../services/locationService";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
+import SaveButton from "../../components/SaveButton";
+import StarRating from "../../components/StarRating";
 
 function EventDetails() {
   const { eventId } = useParams();
@@ -55,6 +57,68 @@ function EventDetails() {
     });
     setShowLocationForm(false);
     setEditingLocationId(null);
+  }
+
+  const [isSaved, setIsSaved] = useState(false);
+  const [myStars, setMyStars] = useState(0);
+  const [actionError, setActionError] = useState("");
+
+  // check if the logged in user already saved this event
+  useEffect(() => {
+    if (!user) return;
+
+    async function checkSaved() {
+      try {
+        const savedEvents = await getSavedEvents();
+        setIsSaved(savedEvents.some((oneEvent) => oneEvent._id === eventId));
+      } catch (err) {
+        console.log(err);
+      }
+    }
+
+    checkSaved();
+  }, [user, eventId]);
+
+  async function handleSave() {
+    try {
+      await saveEvent(eventId);
+      setIsSaved(true);
+      setActionError("");
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Could not save event");
+    }
+  }
+
+  async function handleUnsave() {
+    try {
+      await unsaveEvent(eventId);
+      setIsSaved(false);
+      setActionError("");
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Could not unsave event");
+    }
+  }
+
+  async function handleRate(stars) {
+    try {
+      try {
+        await rateEvent(eventId, stars);
+      } catch (err) {
+        if (err.response?.status === 409) {
+          await updateEventRating(eventId, stars);
+        } else {
+          throw err;
+        }
+      }
+      setMyStars(stars);
+      setActionError("");
+
+      // refresh average stars and count
+      const data = await getEventById(eventId);
+      setEvent(data.event);
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Could not rate event");
+    }
   }
 
   async function handleDeleteLocation(locationId) {
