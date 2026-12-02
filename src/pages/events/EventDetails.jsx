@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import { getEventById } from "../../services/eventService";
+import {
+  getEventById,
+  getSavedEvents,
+  saveEvent,
+  unsaveEvent,
+  rateEvent,
+  updateEventRating,
+} from "../../services/eventService";
 import { deleteLocation } from "../../services/locationService";
 import { useAuth } from "../../context/AuthContext";
 import { getAllPlans } from "../../services/planService";
-import ActivityList from "../activities/ActivityList";
-import LocationForm from "../admin/LocationForm";
+import SaveButton from "../../components/SaveButton";
+import StarRating from "../../components/StarRating";
 function EventDetails() {
   const { eventId } = useParams();
   const navigate = useNavigate();
@@ -14,8 +21,6 @@ function EventDetails() {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showLocationForm, setShowLocationForm] = useState(false);
-  const [editingLocationId, setEditingLocationId] = useState(null);
 
   useEffect(() => {
     async function fetchData() {
@@ -54,6 +59,68 @@ function EventDetails() {
     setEditingLocationId(null);
   }
 
+  const [isSaved, setIsSaved] = useState(false);
+  const [myStars, setMyStars] = useState(0);
+  const [actionError, setActionError] = useState("");
+
+  // check if the logged in user already saved this event
+  useEffect(() => {
+    if (!user) return;
+
+    async function checkSaved() {
+      try {
+        const savedEvents = await getSavedEvents();
+        setIsSaved(savedEvents.some((oneEvent) => oneEvent._id === eventId));
+      } catch (err) {
+        console.log(err);
+      }
+    }
+
+    checkSaved();
+  }, [user, eventId]);
+
+  async function handleSave() {
+    try {
+      await saveEvent(eventId);
+      setIsSaved(true);
+      setActionError("");
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Could not save event");
+    }
+  }
+
+  async function handleUnsave() {
+    try {
+      await unsaveEvent(eventId);
+      setIsSaved(false);
+      setActionError("");
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Could not unsave event");
+    }
+  }
+
+  async function handleRate(stars) {
+    try {
+      try {
+        await rateEvent(eventId, stars);
+      } catch (err) {
+        if (err.response?.status === 409) {
+          await updateEventRating(eventId, stars);
+        } else {
+          throw err;
+        }
+      }
+      setMyStars(stars);
+      setActionError("");
+
+      // refresh average stars and count
+      const data = await getEventById(eventId);
+      setEvent(data.event);
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Could not rate event");
+    }
+  }
+
   async function handleDeleteLocation(locationId) {
     try {
       await deleteLocation(eventId, locationId);
@@ -79,96 +146,68 @@ function EventDetails() {
       <h1>EventDetails</h1>
       {/* <ActivityCard activity={activity} /> */}
 
-    <main>
-      {image ? <img src={image} alt={event.title} width="400" /> : null}
+      <main>
+        {image ? <img src={image} alt={event.title} width="400" /> : null}
 
-      <h1>{event.title}</h1>
-      <p>{event.price === 0 ? "Free" : `${event.price} BHD`}</p>
-      <p>
-        ⭐ {event.averageStars} ({event.starsCount})
-      </p>
-      <p>{event.description}</p>
-      <p>Start Date: {new Date(event.startDate).toLocaleDateString()}</p>
-      <p>End Date: {new Date(event.endDate).toLocaleDateString()}</p>
-      <p>
-        Time: {event.startTime} - {event.endTime}
-      </p>
+        <h1>{event.title}</h1>
+        <p>{event.price === 0 ? "Free" : `${event.price} BHD`}</p>
+        <p>
+          ⭐ {event.averageStars} ({event.starsCount})
+        </p>
 
-      {event.accommodations && event.accommodations.length > 0 ? (
-        <>
-          <h3>Accommodations</h3>
+        {user ? (
+          <>
+            <SaveButton
+              isSaved={isSaved}
+              onSave={handleSave}
+              onUnsave={handleUnsave}
+            />
+            <StarRating value={myStars} onRate={handleRate} />
+            {actionError ? <p>{actionError}</p> : null}
+          </>
+        ) : null}
+
+        <p>{event.description}</p>
+        <p>Start Date: {new Date(event.startDate).toLocaleDateString()}</p>
+        <p>End Date: {new Date(event.endDate).toLocaleDateString()}</p>
+        <p>
+          Time: {event.startTime} - {event.endTime}
+        </p>
+
+        {event.accommodations && event.accommodations.length > 0 ? (
+          <>
+            <h3>Accommodations</h3>
+            <ul>
+              {event.accommodations.map((oneAccommodation, index) => (
+                <li key={index}>{oneAccommodation}</li>
+              ))}
+            </ul>
+          </>
+        ) : null}
+
+        <h2>Locations</h2>
+        {/* <ul> //there is an error here
+        {event.locations.map((oneLocation, index) => (
+          <li key={index}>{oneLocation}</li>
+        ))}
+      </ul> */}
+
+        <h2>Activities</h2>
+        {event.activities.length === 0 ? (
+          <p>No activities yet.</p>
+        ) : (
           <ul>
-            {event.accommodations.map((oneAccommodation, index) => (
-              <li key={index}>{oneAccommodation}</li>
+            {event.activities.map((oneActivity) => (
+              <li key={oneActivity._id}>
+                <Link to={`/events/${eventId}/activities/${oneActivity._id}`}>
+                  {oneActivity.name}
+                </Link>{" "}
+                ({oneActivity.startTime} - {oneActivity.endTime}){" "}
+                {oneActivity.location}
+              </li>
             ))}
           </ul>
-        </>
-      ) : null}
-
-      <h2>Locations</h2>
-      {(event.locations || []).length === 0 ? (
-        <p>No locations yet.</p>
-      ) : (
-        <ul>
-          {(event.locations || []).map((oneLocation) => (
-            <li key={oneLocation._id}>
-              <h3>{oneLocation.name || "Unnamed location"}</h3>
-              <p>GPS: {oneLocation.gps}</p>
-              {oneLocation.instructions?.length ? (
-                <ul>
-                  {oneLocation.instructions.map((instruction, index) => (
-                    <li key={`${oneLocation._id}-${index}`}>{instruction}</li>
-                  ))}
-                </ul>
-              ) : null}
-              {user?.role === "admin" ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingLocationId(oneLocation._id);
-                      setShowLocationForm(true);
-                    }}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteLocation(oneLocation._id)}
-                  >
-                    Remove from event
-                  </button>
-                </>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
-      {user?.role === "admin" ? (
-        <>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingLocationId(null);
-              setShowLocationForm(true);
-            }}
-          >
-            Add Location
-          </button>
-          {showLocationForm ? (
-            <LocationForm
-              locationId={editingLocationId}
-              onSaved={handleLocationSaved}
-              onCancel={() => {
-                setShowLocationForm(false);
-                setEditingLocationId(null);
-              }}
-            />
-          ) : null}
-        </>
-      ) : null}
-
-      <ActivityList />
+        )}
 
       <h2>Plans</h2>
       {plans.length === 0 ? (
