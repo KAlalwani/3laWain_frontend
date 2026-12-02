@@ -67,11 +67,11 @@ function EventDetails() {
       ) : null}
 
       <h2>Locations</h2>
-      <ul>
+      {/* <ul> //there is an error here
         {event.locations.map((oneLocation, index) => (
           <li key={index}>{oneLocation}</li>
         ))}
-      </ul>
+      </ul> */}
 
       <h2>Activities</h2>
       {event.activities.length === 0 ? (
