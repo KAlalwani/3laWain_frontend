@@ -2,6 +2,7 @@ import { useParams, Link, useNavigate } from "react-router";
 import { useState, useEffect } from "react";
 import { getActivityById, deleteActivity } from "../../services/activityService";
 import { useAuth } from "../../context/AuthContext";
+import MenuList from "../../components/MenuList";
 
 function ActivityDetails() {
   const [activity, setActivity] = useState(null)
@@ -40,8 +41,9 @@ function ActivityDetails() {
         <p>Time: {activity.startTime} - {activity.endTime}</p>
         <p>Date: {activity.startDate ? new Date(activity.startDate).toLocaleDateString() : null} - {activity.endDate ? new Date(activity.endDate).toLocaleDateString() : null}</p>
         <p>Location: {activity.location}</p>
-        <p>Menu: <br />
-          {activity.menu && activity.menu.length > 0 ? activity.menu.map((item) => item.name+": "+ item.price+"BD").join(", ") : "No menu items"}</p>
+        <p>Menu: </p>
+        <MenuList menuItems={activity.menu} />
+
         <p>Photo: {activity.photo && activity.photo.length > 0 ? activity.photo.join(", ") : "No photos"}</p>
         {user?.role === 'admin' ? <>
           <Link to={`/admin/events/${eventId}/activities/${activity._id}/edit`} className="text-blue-500 hover:text-blue-700">
