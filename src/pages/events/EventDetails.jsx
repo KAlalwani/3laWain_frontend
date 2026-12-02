@@ -39,7 +39,7 @@ function EventDetails() {
     <div>
       <h1>EventDetails</h1>
       {/* <ActivityCard activity={activity} /> */}
-    </div>
+
     <main>
       {image ? <img src={image} alt={event.title} width="400" /> : null}
 
@@ -105,7 +105,8 @@ function EventDetails() {
           ))}
         </ul>
       )}
-    </main>
+      </main>
+    </div>
   );
 }
 
