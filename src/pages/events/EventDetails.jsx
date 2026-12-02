@@ -7,6 +7,7 @@ import {
   unsaveEvent,
   rateEvent,
   updateEventRating,
+  getMyEventRating,
 } from "../../services/eventService";
 import { deleteLocation } from "../../services/locationService";
 import { useAuth } from "../../context/AuthContext";
@@ -73,10 +74,14 @@ function EventDetails() {
 
     async function checkSaved() {
       try {
-        const savedEvents = await getSavedEvents();
+        const [savedEvents, rating] = await Promise.all([
+          getSavedEvents(),
+          getMyEventRating(eventId),
+        ]);
         setIsSaved(savedEvents.some((oneEvent) => oneEvent._id === eventId));
+        setMyStars(rating);
       } catch (err) {
-        console.log(err);
+        setActionError(err.response?.data?.message || "Could not load your event status");
       }
     }
 
@@ -89,6 +94,11 @@ function EventDetails() {
       setIsSaved(true);
       setActionError("");
     } catch (err) {
+      if (err.response?.status === 409) {
+        setIsSaved(true);
+        setActionError("");
+        return;
+      }
       setActionError(err.response?.data?.message || "Could not save event");
     }
   }
@@ -99,6 +109,11 @@ function EventDetails() {
       setIsSaved(false);
       setActionError("");
     } catch (err) {
+      if (err.response?.status === 404) {
+        setIsSaved(false);
+        setActionError("");
+        return;
+      }
       setActionError(err.response?.data?.message || "Could not unsave event");
     }
   }
@@ -262,7 +277,7 @@ function EventDetails() {
           {plans.map((onePlan) => (
             <li key={onePlan._id}>
               <Link to={`/events/${eventId}/plans/${onePlan._id}`}>
-                {onePlan.activities.length} activities
+                {onePlan.activities.length} plans
               </Link>{" "}
               ⭐ {onePlan.averageStars} ({onePlan.starsCount})
             </li>

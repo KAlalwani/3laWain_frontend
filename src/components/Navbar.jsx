@@ -5,11 +5,10 @@ function Navbar() {
   const { logout, user } = useAuth();
   return (
     <nav>
-{/*       <Link to="/events/6b0d6336828e0c3e9894db77/activities">Activities</Link>
- */}      <Link to="/">Events</Link>
+    <Link to="/">Events</Link>
       {user ? (
         <>
-          <Link to="/dashboard">Saved</Link>
+          <Link to="/profile">Profile</Link>
           {/* only the admin can see this link */}
           {user.role === "admin" ? (
             <Link to="/admin/events/new">+ New Event</Link>

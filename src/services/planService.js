@@ -11,7 +11,10 @@ export async function getAllPlans(eventId) {
 export const getPlans = getAllPlans;
 
 export async function getMyPlans(eventId) {
-  const response = await api.get(`${plansUrl(eventId)}/mine`);
+  const url = eventId
+    ? `${plansUrl(eventId)}/mine`
+    : "/events/my-plans";
+  const response = await api.get(url);
   return response.data;
 }
 
@@ -63,6 +66,13 @@ export async function updatePlanRating(eventId, planId, starsBody) {
     body,
   );
   return response.data;
+}
+
+export async function getMyPlanRating(eventId, planId) {
+  const response = await api.get(
+    `${plansUrl(eventId)}/${planId}/stars/mine`,
+  );
+  return response.data.stars;
 }
 
 export async function getSavedPlans() {
