@@ -38,7 +38,7 @@ function Signup() {
   }
 
   return (
-    <main>
+    <main className="mx-auto max-w-md">
       <h1>Sign Up</h1>
       <p className="error">{error}</p>
       <form onSubmit={handleSubmit}>
@@ -75,7 +75,7 @@ function Signup() {
             required
           />
         </div>
-        <div>
+        <div className="my-3 flex flex-wrap items-center gap-3">
           <button
             type="submit"
             disabled={isFormInvalid() || submitting}

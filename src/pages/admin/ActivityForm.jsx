@@ -111,6 +111,7 @@ function ActivityForm() {
       <h1>{isEditing ? "Edit Activity" : "Create Activity"}</h1>
       <form onSubmit={handleSubmit}>
         <label>
+          Name:
           <input name="name" value={form.name} onChange={handleChange} required />
         </label>
         <br />

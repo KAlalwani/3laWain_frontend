@@ -95,7 +95,7 @@ function ItemForm({ itemId: itemIdProp, onSaved, onCancel }) {
 
   return (
     <div>
-      <h1>{isEditing ? "Edit Item" : "Create Item"}</h1>
+      <h1 className="mt-4 text-xl">{isEditing ? "Edit Item" : "Create Item"}</h1>
       <form onSubmit={handleSubmit}>
         <label>
           Name:

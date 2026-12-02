@@ -30,6 +30,7 @@ function App() {
   return (
     <div>
       <Navbar />
+      <div className="mx-auto max-w-5xl px-5 py-8">
       <Routes>
         {/* auth */}
         <Route path="/sign-up" element={<SignupPage />} />
@@ -148,6 +149,7 @@ function App() {
         />
         <Route path="*" element={<NotFound />} />
       </Routes>
+      </div>
     </div>
   );
 }

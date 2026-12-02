@@ -91,10 +91,11 @@ function CommentSection() {
     }
 
     return (
-        <div className="comment-section">
-            <div>
+        <div className="mt-10">
+            <div className="flex flex-wrap gap-2">
                 <input
                     type="text"
+                    className="w-auto flex-1"
                     placeholder="Add a comment..."
                     name="description"
                     value={newComment.description}
@@ -108,6 +109,7 @@ function CommentSection() {
 
                 <input
                     type="number"
+                    className="w-28"
                     placeholder="Stars (0-5)"
                     name="stars"
                     min="0"
@@ -128,7 +130,7 @@ function CommentSection() {
 
             {error && <p className="error">{error}</p>}
 
-            <h3>Comments</h3>
+            <h3 className="my-4">Comments</h3>
 
             {comments.length === 0 ? (
                 <p>No comments yet.</p>
@@ -140,17 +142,18 @@ function CommentSection() {
                             user && String(ownerId) === String(user._id);
 
                         return (
-                        <li key={comment._id} id={`comment-${comment._id}`}>
+                        <li key={comment._id} id={`comment-${comment._id}`} className="mb-3 rounded-lg border border-slate-200 bg-white p-4">
                             <p>{comment.description}</p>
                             <p>Stars: {comment.stars}</p>
 
                             {isOwner && (
-                                <div className="flex gap-2">
+                                <div className="mt-2 flex items-start gap-2">
                                     <UpdateComment
                                         comment={comment}
                                         onUpdated={loadComments}
                                     />
                                     <button
+                                        className="border-red-600 bg-white text-red-600 hover:bg-red-50"
                                         onClick={() =>
                                             handleDeleteComment(comment._id)
                                         }

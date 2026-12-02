@@ -36,7 +36,7 @@ const SignInForm = () => {
   };
 
   return (
-    <main>
+    <main className="mx-auto max-w-md">
       <h1>Sign In</h1>
       <p className='error'>{error}</p>
       <form autoComplete='off' onSubmit={handleSubmit}>
@@ -64,7 +64,7 @@ const SignInForm = () => {
             required
           />
         </div>
-        <div>
+        <div className="my-3 flex flex-wrap items-center gap-3">
           <button>Sign In</button>
           <button type="button" onClick={() => navigate('/')}>Cancel</button>
         </div>

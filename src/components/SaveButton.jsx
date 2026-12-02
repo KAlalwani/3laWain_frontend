@@ -17,7 +17,7 @@ function SaveButton({ isSaved, onSave, onUnsave }) {
   }
 
   return (
-    <button type="button" onClick={handleClick} disabled={busy}>
+    <button type="button" className="mt-2" onClick={handleClick} disabled={busy}>
       {isSaved ? "Unsave" : "Save"}
     </button>
   );

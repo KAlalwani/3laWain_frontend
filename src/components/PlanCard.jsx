@@ -2,10 +2,10 @@ import { Link } from "react-router";
 
 function PlanCard({ plan }) {
   return (
-    <article>
+    <article className="mb-3 rounded-lg border border-slate-200 bg-white p-4">
       <p>Average Rating: {plan.averageStars ?? 0}</p>
       <p>Total Ratings: {plan.starsCount ?? 0}</p>
-      <h3>Activities</h3>
+      <h3 className="mt-2">Activities</h3>
       {plan.activities.map((activity, index) => (
         <div key={activity._id}>
           <p>{activity.name}</p>
@@ -13,7 +13,7 @@ function PlanCard({ plan }) {
         </div>
       ))}
       {plan.oneEvent ? (
-        <Link to={`/events/${plan.oneEvent._id}/plans/${plan._id}`}>
+        <Link to={`/events/${plan.oneEvent._id}/plans/${plan._id}`} className="text-teal-700 hover:underline">
           View Details
         </Link>
       ) : (

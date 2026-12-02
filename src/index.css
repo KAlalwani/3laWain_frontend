@@ -1,9 +1,69 @@
 @import "tailwindcss";
 
-.error{
-    color: red
+/* fonts: font-sans for the text, font-title for the titles */
+@theme {
+  --font-sans: "Rubik", sans-serif;
+  --font-title: "Baloo Bhaijaan 2", sans-serif;
 }
 
-nav a{
-    margin-right: 10px
+/* shared styles, so we don't repeat them in every page */
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-800;
+  }
+
+  h1 {
+    @apply mb-4 font-title text-4xl font-bold;
+  }
+
+  h2 {
+    @apply mt-6 mb-3 font-title text-2xl font-semibold;
+  }
+
+  h3 {
+    @apply font-title text-lg font-semibold;
+  }
+
+  button {
+    @apply cursor-pointer rounded-lg border border-teal-700 bg-teal-700 px-4 py-2 text-white hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  /* normal buttons are white, submit buttons are filled */
+  button[type="button"] {
+    @apply bg-white text-teal-700 hover:bg-teal-50;
+  }
+
+  form {
+    @apply flex max-w-xl flex-wrap gap-3 rounded-xl border border-slate-200 bg-white p-6;
+  }
+
+  form > * {
+    @apply w-full;
+  }
+
+  form > button {
+    @apply w-auto;
+  }
+
+  form br {
+    @apply hidden;
+  }
+
+  label {
+    @apply block font-medium;
+  }
+
+  input,
+  textarea,
+  select {
+    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-normal;
+  }
+
+  input[type="checkbox"] {
+    @apply mx-2 w-auto;
+  }
+}
+
+.error {
+  @apply text-red-600;
 }

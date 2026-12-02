@@ -50,7 +50,7 @@ function PhotoEditor({ photos, setPhotos, label }) {
       {photos.length ? (
         <ol>
           {photos.map((photo, index) => (
-            <li key={`${photo}-${index}`}>
+            <li key={`${photo}-${index}`} className="mb-3 flex flex-wrap items-center gap-2">
               {typeof photo === "string" ? (
                 <img
                   src={getMediaUrl(photo)}

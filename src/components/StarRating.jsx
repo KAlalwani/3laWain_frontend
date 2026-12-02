@@ -13,10 +13,11 @@ function StarRating({ value = 0, onRate }) {
   }
 
   return (
-    <div>
+    <div className="my-2 flex">
       {[1, 2, 3, 4, 5].map((stars) => (
         <button
           key={stars}
+          className="border-none bg-transparent px-1 text-2xl"
           type="button"
           onClick={() => handleRate(stars)}
           disabled={busy}

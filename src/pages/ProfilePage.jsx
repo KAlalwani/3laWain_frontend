@@ -74,13 +74,13 @@ function ProfilePage() {
   return (
     <main>
       <h1>Profile</h1>
-      <dl>
+      <dl className="flex gap-10">
         <div>
-          <dt>Username</dt>
+          <dt className="font-medium">Username</dt>
           <dd>{user.username}</dd>
         </div>
         <div>
-          <dt>Role</dt>
+          <dt className="font-medium">Role</dt>
           <dd>{user.role}</dd>
         </div>
       </dl>
@@ -101,8 +101,8 @@ function ProfilePage() {
         ) : errors["Saved events"] ? null : profileData.savedEvents.length ? (
           <ul>
             {profileData.savedEvents.map((event) => (
-              <li key={event._id}>
-                <Link to={`/events/${event._id}`}>{event.title}</Link>
+              <li key={event._id} className="mb-3 rounded-lg border border-slate-200 bg-white p-4">
+                <Link to={`/events/${event._id}`} className="text-teal-700 hover:underline">{event.title}</Link>
                 <p>
                   ⭐ {event.averageStars ?? 0} (
                   {event.starsCount ?? 0} ratings)
@@ -150,10 +150,10 @@ function ProfilePage() {
                   : null;
 
               return (
-                <li key={comment._id}>
+                <li key={comment._id} className="mb-3 rounded-lg border border-slate-200 bg-white p-4">
                   <p>
                     {commentUrl ? (
-                      <Link to={commentUrl}>
+                      <Link to={commentUrl} className="text-teal-700 hover:underline">
                         {comment.description || "View your comment"}
                       </Link>
                     ) : (
