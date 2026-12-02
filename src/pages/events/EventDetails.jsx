@@ -13,7 +13,8 @@ import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
 import SaveButton from "../../components/SaveButton";
 import StarRating from "../../components/StarRating";
-
+import LocationForm from "../admin/LocationForm";
+import ActivityList from "../../pages/activities/ActivityList";
 function EventDetails() {
   const { eventId } = useParams();
   const { user } = useAuth();
@@ -21,6 +22,8 @@ function EventDetails() {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showLocationForm, setShowLocationForm] = useState(false);
+  const [editingLocationId, setEditingLocationId] = useState(null);
 
   useEffect(() => {
     async function fetchData() {
@@ -186,28 +189,69 @@ function EventDetails() {
         ) : null}
 
         <h2>Locations</h2>
-        {/* <ul> //there is an error here
-        {event.locations.map((oneLocation, index) => (
-          <li key={index}>{oneLocation}</li>
-        ))}
-      </ul> */}
+      {(event.locations || []).length === 0 ? (
+        <p>No locations yet.</p>
+      ) : (
+        <ul>
+          {(event.locations || []).map((oneLocation) => (
+            <li key={oneLocation._id}>
+              <h3>{oneLocation.name || "Unnamed location"}</h3>
+              <p>GPS: {oneLocation.gps}</p>
+              {oneLocation.instructions?.length ? (
+                <ul>
+                  {oneLocation.instructions.map((instruction, index) => (
+                    <li key={`${oneLocation._id}-${index}`}>{instruction}</li>
+                  ))}
+                </ul>
+              ) : null}
+              {user?.role === "admin" ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingLocationId(oneLocation._id);
+                      setShowLocationForm(true);
+                    }}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteLocation(oneLocation._id)}
+                  >
+                    Remove from event
+                  </button>
+                </>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+      {user?.role === "admin" ? (
+        <>
+          <button
+            type="button"
+            onClick={() => {
+              setEditingLocationId(null);
+              setShowLocationForm(true);
+            }}
+          >
+            Add Location
+          </button>
+          {showLocationForm ? (
+            <LocationForm
+              locationId={editingLocationId}
+              onSaved={handleLocationSaved}
+              onCancel={() => {
+                setShowLocationForm(false);
+                setEditingLocationId(null);
+              }}
+            />
+          ) : null}
+        </>
+      ) : null}
 
-        <h2>Activities</h2>
-        {event.activities.length === 0 ? (
-          <p>No activities yet.</p>
-        ) : (
-          <ul>
-            {event.activities.map((oneActivity) => (
-              <li key={oneActivity._id}>
-                <Link to={`/events/${eventId}/activities/${oneActivity._id}`}>
-                  {oneActivity.name}
-                </Link>{" "}
-                ({oneActivity.startTime} - {oneActivity.endTime}){" "}
-                {oneActivity.location}
-              </li>
-            ))}
-          </ul>
-        )}
+       <ActivityList activities={event.activities} eventId={eventId} />
 
         <h2>Plans</h2>
         {plans.length === 0 ? (
@@ -217,7 +261,7 @@ function EventDetails() {
             {plans.map((onePlan) => (
               <li key={onePlan._id}>
                 <Link to={`/events/${eventId}/plans/${onePlan._id}`}>
-                  {onePlan.activities.length} activities
+                  {onePlan.activities.length} plans
                 </Link>{" "}
                 ⭐ {onePlan.averageStars} ({onePlan.starsCount})
               </li>
