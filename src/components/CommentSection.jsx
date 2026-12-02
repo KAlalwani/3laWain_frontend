@@ -146,6 +146,7 @@ function CommentSection() {
 
                         return (
                         <li key={comment._id} id={`comment-${comment._id}`} className="mb-3 rounded-lg border border-slate-200 bg-white p-4">
+                            <p><strong>{comment.owner?.username ?? "Deleted user"}</strong></p>
                             <p>{comment.description}</p>
                             <p>Stars: {comment.stars}</p>
 
