@@ -4,6 +4,7 @@ import { getEventById } from "../../services/eventService";
 import { deleteLocation } from "../../services/locationService";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../services/api";
+import ActivityList from "../activities/ActivityList";
 import LocationForm from "../admin/LocationForm";
 
 function EventDetails() {
@@ -167,22 +168,7 @@ function EventDetails() {
         </>
       ) : null}
 
-      <h2>Activities</h2>
-      {event.activities.length === 0 ? (
-        <p>No activities yet.</p>
-      ) : (
-        <ul>
-          {event.activities.map((oneActivity) => (
-            <li key={oneActivity._id}>
-              <Link to={`/events/${eventId}/activities/${oneActivity._id}`}>
-                {oneActivity.name}
-              </Link>{" "}
-              ({oneActivity.startTime} - {oneActivity.endTime}){" "}
-              {oneActivity.location}
-            </li>
-          ))}
-        </ul>
-      )}
+      <ActivityList />
 
       <h2>Plans</h2>
       {plans.length === 0 ? (

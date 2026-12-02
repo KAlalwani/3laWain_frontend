@@ -2,10 +2,12 @@ import { Route, Routes } from "react-router";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
+import NotFound from "./pages/NotFound"
 
 // auth
 import SignupPage from "./pages/auth/SignupPage";
 import SignInPage from "./pages/auth/SigninPage";
+<Route path="*" element={<NotFound />} />
 
 // events
 import Homepage from "./pages/Homepage";
