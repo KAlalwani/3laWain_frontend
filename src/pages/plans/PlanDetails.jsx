@@ -1,24 +1,22 @@
-import { useState, useEffect } from 'react'
-import { useParams } from 'react-router'
-import { getPlan } from '../../services/planService'
-
+import { useState, useEffect } from "react";
+import { useParams } from "react-router";
+import { getPlanById } from "../../services/planService";
 
 function PlanDetails() {
-
-  const [plans, setPlans] = useState(null)
-  const { eventId, planId } = useParams()
+  const [plans, setPlans] = useState(null);
+  const { eventId, planId } = useParams();
 
   async function fetchPlan() {
-    const response = await getPlan(eventId, planId)
-    setPlans(response.plan)
+    const response = await getPlanById(eventId, planId);
+    setPlans(response.plan);
   }
 
   useEffect(() => {
-    fetchPlan()
-  }, [eventId, planId])
+    fetchPlan();
+  }, [eventId, planId]);
 
   if (!plans) {
-    return <p>Loading...</p>
+    return <p>Loading...</p>;
   }
 
   return (
