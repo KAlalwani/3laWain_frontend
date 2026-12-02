@@ -11,7 +11,10 @@ export async function getAllPlans(eventId) {
 export const getPlans = getAllPlans;
 
 export async function getMyPlans(eventId) {
-  const response = await api.get(`${plansUrl(eventId)}/mine`);
+  const url = eventId
+    ? `${plansUrl(eventId)}/mine`
+    : "/events/my-plans";
+  const response = await api.get(url);
   return response.data;
 }
 

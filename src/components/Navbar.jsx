@@ -9,6 +9,7 @@ function Navbar() {
  */}      <Link to="/">Events</Link>
       {user ? (
         <>
+          <Link to="/profile">Profile</Link>
           <Link to="/dashboard">Saved</Link>
           {/* only the admin can see this link */}
           {user.role === "admin" ? (
