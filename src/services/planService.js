@@ -1,56 +1,63 @@
 import api from "./api";
 
-export async function getPlans(eventId){
-    const response = await api.get(`/plans`)
-    return response.data
+const plansUrl = (eventId) => `/events/${eventId}/plans`;
+
+export async function getAllPlans(eventId) {
+  const response = await api.get(`${plansUrl(eventId)}`);
+  return response.data;
 }
 
-export async function getMyPlans() {
-    const response = await api.get('/plans/mine')
-    return response.data
+export async function getMyPlans(eventId) {
+  const response = await api.get(`${plansUrl(eventId)}/mine`);
+  return response.data;
 }
 
-export async function getPlan(planId){
-    const response = await api.get(`/plans/${planId}`)
-    return response.data
+export async function getPlanById(eventId, planId) {
+  const response = await api.get(`${plansUrl(eventId)}/${planId}`);
+  return response.data;
 }
 
-export async function createPlan(planBody){
-    const response = await api.post('/plans',planBody)
-    return response.data
+export async function createPlan(eventId, planBody) {
+  const response = await api.post(`${plansUrl(eventId)}`, planBody);
+  return response.data;
 }
 
-export async function updatePlan(planId, planBody){
-    const response = await api.put(`/plans/${planId}`,planBody)
-    return response.data
+export async function updatePlan(eventId, planId, planBody) {
+  const response = await api.put(`${plansUrl(eventId)}/${planId}`, planBody);
+  return response.data;
 }
 
-export async function deletePlan(planId){
-    const response = await api.delete(`/plans/${planId}`)
+export async function deletePlan(eventId, planId) {
+  const response = await api.delete(`${plansUrl(eventId)}/${planId}`);
 }
 
-
-export async function savePlan(planId){
-    const response = await api.post(`/plans/${planId}/save`)
-    return response.data
+export async function savePlan(eventId, planId) {
+  const response = await api.post(`${plansUrl(eventId)}/${planId}/save`);
+  return response.data;
 }
 
-export async function unsavePlan(planId){
-    const response = await api.delete(`/plans/${planId}/save`)
-    return response.data
+export async function unsavePlan(eventId, planId) {
+  const response = await api.delete(`${plansUrl(eventId)}/${planId}/save`);
+  return response.data;
 }
 
-export async function ratePlan(planId, starsBody){
-    const response = await api.post(`/plans/${planId}/stars`, starsBody)
-    return response.data
+export async function ratePlan(eventId, planId, starsBody) {
+  const response = await api.post(
+    `${plansUrl(eventId)}/${planId}/stars`,
+    starsBody,
+  );
+  return response.data;
 }
 
-export async function updatePlanRating(planId,starsBody){
-    const response = await api.put(`/plans/${planId}/stars`, starsBody)
-    return response.data
+export async function updatePlanRating(eventId, planId, starsBody) {
+  const response = await api.put(
+    `${plansUrl(eventId)}/${planId}/stars`,
+    starsBody,
+  );
+  return response.data;
 }
 
-export async function getSavedPlans(){
-    const response = await api.get(`/plans/saved-plans`)
-    return response.data
+export async function getSavedPlans() {
+  const response = await api.get("/events/saved-plans");
+  return response.data;
 }
