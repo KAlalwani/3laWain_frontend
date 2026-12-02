@@ -12,9 +12,13 @@ function PlanCard({ plan }) {
           <p>{plan.descriptions?.[index] || "No description provided."}</p>
         </div>
       ))}
-      <Link to={`/events/${plan.oneEvent._id}/plans/${plan._id}`}>
-        View Details
-      </Link>
+      {plan.oneEvent ? (
+        <Link to={`/events/${plan.oneEvent._id}/plans/${plan._id}`}>
+          View Details
+        </Link>
+      ) : (
+        <p>Event no longer available.</p>
+      )}
     </article>
   );
 }
