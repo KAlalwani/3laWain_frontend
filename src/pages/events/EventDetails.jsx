@@ -237,7 +237,7 @@ function EventDetails() {
             </button>
           </div>
         ) : null}
-        <p>{event.price === 0 ? "Free" : `${event.price} BHD`}</p>
+        <p>{event.priceLabel || (event.price === 0 ? "Free" : `${event.price} BHD`)}</p>
         <p>
           ⭐ {event.averageStars} ({event.starsCount})
         </p>

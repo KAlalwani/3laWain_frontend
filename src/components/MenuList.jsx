@@ -8,6 +8,7 @@ function MenuList({ menuItems = [], isAdmin, onEdit, onDelete }) {
       {menuItems.map((item) => (
         <li key={item._id || item.id} className="mb-3 rounded-lg border border-slate-200 bg-white p-4 flex flex-wrap items-center gap-2">
           {item.name}: {item.price} BD
+          {item.description ? <span>{item.description}</span> : null}
           {isAdmin ? (
             <>
               {" "}

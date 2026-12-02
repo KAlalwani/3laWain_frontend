@@ -135,19 +135,21 @@ function ActivityForm() {
         <label>Time:&emsp;</label>
 
         <input
-          type="time"
+          type="text"
           name="startTime"
           value={form.startTime}
           onChange={handleChange}
+          placeholder="e.g. 17:00 or Varies by date"
           required
         />
         <span>&emsp;to&emsp;</span>
 
         <input
-          type="time"
+          type="text"
           name="endTime"
           value={form.endTime}
           onChange={handleChange}
+          placeholder="e.g. 23:00 or Not published"
           required
         />
         <br />

@@ -15,6 +15,7 @@ const initialForm = {
   startTime: "",
   endTime: "",
   price: "",
+  priceLabel: "",
   locations: "",
   activities: "",
   accommodations: "",
@@ -57,6 +58,7 @@ function EventForm() {
           startTime: event.startTime || "",
           endTime: event.endTime || "",
           price: String(event.price ?? ""),
+          priceLabel: event.priceLabel || "",
           locations: getIds(event.locations),
           activities: getIds(event.activities),
           accommodations: (event.accommodations || []).join("\n"),
@@ -101,6 +103,7 @@ function EventForm() {
       startTime: form.startTime,
       endTime: form.endTime,
       price: Number(form.price),
+      priceLabel: form.priceLabel.trim(),
       locations: splitLines(form.locations),
       activities: splitLines(form.activities),
       accommodations: splitLines(form.accommodations),
@@ -165,20 +168,22 @@ function EventForm() {
         <label>
           Start time
           <input
-            type="time"
+            type="text"
             name="startTime"
             value={form.startTime}
             onChange={handleChange}
+            placeholder="e.g. 17:00 or Varies by date"
             required
           />
         </label>
         <label>
           End time
           <input
-            type="time"
+            type="text"
             name="endTime"
             value={form.endTime}
             onChange={handleChange}
+            placeholder="e.g. 23:00 or Not published"
             required
           />
         </label>
@@ -192,6 +197,15 @@ function EventForm() {
             value={form.price}
             onChange={handleChange}
             required
+          />
+        </label>
+        <label>
+          Price note (optional)
+          <input
+            name="priceLabel"
+            value={form.priceLabel}
+            onChange={handleChange}
+            placeholder="e.g. Free and ticketed activities"
           />
         </label>
         <label>

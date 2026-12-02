@@ -12,7 +12,7 @@ function EventCard({ event }) {
         <div className="mb-3 h-44 w-full rounded-lg bg-teal-100 object-cover" />
       )}
       <h2 className="mt-0 mb-1 text-xl">{event.title}</h2>
-      <p>{event.price === 0 ? "Free" : `${event.price} BHD`}</p>
+      <p>{event.priceLabel || (event.price === 0 ? "Free" : `${event.price} BHD`)}</p>
       <p>
         ⭐ {event.averageStars || 0} ({event.starsCount || 0})
       </p>
