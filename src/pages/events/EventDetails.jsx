@@ -8,10 +8,9 @@ import {
   rateEvent,
   updateEventRating,
 } from "../../services/eventService";
-import api from "../../services/api";
+import { deleteLocation } from "../../services/locationService";
 import { useAuth } from "../../context/AuthContext";
-import SaveButton from "../../components/SaveButton";
-import StarRating from "../../components/StarRating";
+import api from "../../services/api";
 
 function EventDetails() {
   const { eventId } = useParams();
@@ -20,66 +19,6 @@ function EventDetails() {
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [isSaved, setIsSaved] = useState(false);
-  const [myStars, setMyStars] = useState(0);
-  const [actionError, setActionError] = useState("");
-
-  useEffect(() => {
-    if (!user) return;
-
-    async function checkSaved() {
-      try {
-        const savedEvents = await getSavedEvents();
-        setIsSaved(savedEvents.some((oneEvent) => oneEvent._id === eventId));
-      } catch (err) {
-        console.log(err);
-      }
-    }
-
-    checkSaved();
-  }, [user, eventId]);
-
-  async function handleSave() {
-    try {
-      await saveEvent(eventId);
-      setIsSaved(true);
-      setActionError("");
-    } catch (err) {
-      setActionError(err.response?.data?.message || "Could not save event");
-    }
-  }
-
-  async function handleUnsave() {
-    try {
-      await unsaveEvent(eventId);
-      setIsSaved(false);
-      setActionError("");
-    } catch (err) {
-      setActionError(err.response?.data?.message || "Could not unsave event");
-    }
-  }
-
-  async function handleRate(stars) {
-    try {
-      try {
-        await rateEvent(eventId, stars);
-      } catch (err) {
-        if (err.response?.status === 409) {
-          await updateEventRating(eventId, stars);
-        } else {
-          throw err;
-        }
-      }
-      setMyStars(stars);
-      setActionError("");
-
-      // refresh average stars and count
-      const data = await getEventById(eventId);
-      setEvent(data.event);
-    } catch (err) {
-      setActionError(err.response?.data?.message || "Could not rate event");
-    }
-  }
 
   useEffect(() => {
     async function fetchData() {
@@ -99,6 +38,38 @@ function EventDetails() {
 
     fetchData();
   }, [eventId]);
+
+  function handleLocationSaved(location) {
+    setEvent((current) => {
+      const locations = current.locations || [];
+      const exists = locations.some((entry) => entry._id === location._id);
+
+      return {
+        ...current,
+        locations: exists
+          ? locations.map((entry) =>
+              entry._id === location._id ? location : entry,
+            )
+          : [...locations, location],
+      };
+    });
+    setShowLocationForm(false);
+    setEditingLocationId(null);
+  }
+
+  async function handleDeleteLocation(locationId) {
+    try {
+      await deleteLocation(eventId, locationId);
+      setEvent((current) => ({
+        ...current,
+        locations: current.locations.filter(
+          (location) => location._id !== locationId,
+        ),
+      }));
+    } catch (err) {
+      setError(err.response?.data?.message || err.message);
+    }
+  }
 
   if (loading) return <p>Loading...</p>;
   if (error) return <p>{error}</p>;

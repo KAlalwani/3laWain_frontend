@@ -5,8 +5,8 @@ function Navbar() {
   const { logout, user } = useAuth();
   return (
     <nav>
-      <Link to="/events/6b0d6336828e0c3e9894db77/activities">Activities</Link>
-      <Link to="/">Events</Link>
+{/*       <Link to="/events/6b0d6336828e0c3e9894db77/activities">Activities</Link>
+ */}      <Link to="/">Events</Link>
       {user ? (
         <>
           <Link to="/dashboard">Saved</Link>
