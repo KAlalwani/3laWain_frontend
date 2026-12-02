@@ -20,6 +20,7 @@ function CommentSection() {
     const { activityId, eventId } = useParams();
     const { hash } = useLocation();
     const { user } = useAuth();
+    const isAdmin = user?.role === "admin";
 
     async function loadComments() {
         try {
@@ -92,41 +93,43 @@ function CommentSection() {
 
     return (
         <div className="mt-10">
-            <div className="flex flex-wrap gap-2">
-                <input
-                    type="text"
-                    className="w-auto flex-1"
-                    placeholder="Add a comment..."
-                    name="description"
-                    value={newComment.description}
-                    onChange={(e) =>
-                        setNewComment({
-                            ...newComment,
-                            description: e.target.value,
-                        })
-                    }
-                />
+            {!isAdmin && (
+                <div className="flex flex-wrap gap-2">
+                    <input
+                        type="text"
+                        className="w-auto flex-1"
+                        placeholder="Add a comment..."
+                        name="description"
+                        value={newComment.description}
+                        onChange={(e) =>
+                            setNewComment({
+                                ...newComment,
+                                description: e.target.value,
+                            })
+                        }
+                    />
 
-                <input
-                    type="number"
-                    className="w-28"
-                    placeholder="Stars (0-5)"
-                    name="stars"
-                    min="0"
-                    max="5"
-                    value={newComment.stars}
-                    onChange={(e) =>
-                        setNewComment({
-                            ...newComment,
-                            stars: e.target.value,
-                        })
-                    }
-                />
+                    <input
+                        type="number"
+                        className="w-28"
+                        placeholder="Stars (0-5)"
+                        name="stars"
+                        min="0"
+                        max="5"
+                        value={newComment.stars}
+                        onChange={(e) =>
+                            setNewComment({
+                                ...newComment,
+                                stars: e.target.value,
+                            })
+                        }
+                    />
 
-                <button onClick={handleCreateComment}>
-                    Submit
-                </button>
-            </div>
+                    <button onClick={handleCreateComment}>
+                        Submit
+                    </button>
+                </div>
+            )}
 
             {error && <p className="error">{error}</p>}
 
@@ -146,12 +149,14 @@ function CommentSection() {
                             <p>{comment.description}</p>
                             <p>Stars: {comment.stars}</p>
 
-                            {isOwner && (
+                            {(isOwner || isAdmin) && (
                                 <div className="mt-2 flex items-start gap-2">
-                                    <UpdateComment
-                                        comment={comment}
-                                        onUpdated={loadComments}
-                                    />
+                                    {!isAdmin && (
+                                        <UpdateComment
+                                            comment={comment}
+                                            onUpdated={loadComments}
+                                        />
+                                    )}
                                     <button
                                         className="border-red-600 bg-white text-red-600 hover:bg-red-50"
                                         onClick={() =>
