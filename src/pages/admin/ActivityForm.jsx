@@ -48,7 +48,8 @@ function ActivityForm() {
           startDate: activity.startDate?.slice(0, 10) || "",
           endDate: activity.endDate?.slice(0, 10) || "",
           location: activity.location || "",
-          menu: activity.menu?.map((item) => item.name || item).join(", ") || "",
+          menu:
+            activity.menu?.map((item) => item._id || item).join(", ") || "",
           category: activity.category?.join(", ") || "",
           photo: activity.photo?.join(", ") || "",
         });
@@ -77,7 +78,7 @@ function ActivityForm() {
       startDate: form.startDate,
       endDate: form.endDate,
       location: form.location.trim(),
-      menu: form.menu?.map((item) => item.name),
+      menu: splitList(form.menu),
       category: splitList(form.category),
       photo: splitList(form.photo),
     };

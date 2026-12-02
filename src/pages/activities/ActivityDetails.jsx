@@ -1,13 +1,14 @@
 import { useParams, Link, useNavigate } from "react-router";
 import { useState, useEffect } from "react";
 import { getActivityById, deleteActivity } from "../../services/activityService";
-import ActivityCard from "../../components/ActivityCard";
+import { useAuth } from "../../context/AuthContext";
 
 function ActivityDetails() {
   const [activity, setActivity] = useState(null)
   const [error, setError] = useState(null)
   const { activityId, eventId } = useParams()
   const navigate = useNavigate()
+  const { user } = useAuth()
 
   useEffect(() => {
     async function loadActivity() {
@@ -33,6 +34,7 @@ function ActivityDetails() {
   return (
     <div>
       <h1>Activity Details</h1>
+      {error ? <p className="error">{error}</p> : null}
       {activity ? <>
         <p>Name: {activity.name}</p>
         <p>Start Time: {activity.startTime}</p>
@@ -43,11 +45,14 @@ function ActivityDetails() {
         <p>Menu: <br />
           {activity.menu && activity.menu.length > 0 ? activity.menu.map((item) => item.name+": "+ item.price+"BD").join(", ") : "No menu items"}</p>
         <p>Photo: {activity.photo && activity.photo.length > 0 ? activity.photo.join(", ") : "No photos"}</p>
-        {user.role === 'admin' ? <>
-          <Link to={`/admin/events/${eventId}/activities/${activity._id}/edit`}>Edit Activity</Link>
-          <button onClick={handleDeleteActivity}>Delete Activity</button>
+        {user?.role === 'admin' ? <>
+          <Link to={`/admin/events/${eventId}/activities/${activity._id}/edit`} className="text-blue-500 hover:text-blue-700">
+            Edit Activity
+          </Link>
+          <button onClick={handleDeleteActivity} className="text-red-500 hover:text-red-700">
+            Delete Activity
+          </button>
         </> : null}
-      <p className="error">{error}</p>
       </> : null}
     </div>
   )

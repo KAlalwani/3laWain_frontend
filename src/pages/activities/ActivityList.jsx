@@ -26,7 +26,7 @@ function ActivityList() {
     <main>
       <h1>Activities</h1>
       {user?.role === "admin" ? (
-        <Link to={`/admin/events/${eventId}/activities/new`}>
+        <Link to={`/admin/events/${eventId}/activities/new`} className="text-blue-500 hover:text-blue-700">
           Create Activity
         </Link>
       ) : null}

@@ -4,7 +4,7 @@ function ActivityCard({ activity }) {
   }
 
   return (
-    <div className="activity-card">
+    <div className="card">
       <h2>{activity.name}</h2>
       <p>{activity.location}</p>
       <p>
