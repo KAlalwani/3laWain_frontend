@@ -128,6 +128,14 @@ function App() {
             </AdminRoute>
           }
         />
+        <Route
+          path="/admin/events/:eventId/activities/:activityId/items/:itemId/edit"
+          element={
+            <AdminRoute>
+              <ItemForm />
+            </AdminRoute>
+          }
+        />
       </Routes>
     </div>
   );

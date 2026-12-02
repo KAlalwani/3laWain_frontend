@@ -1,9 +1,11 @@
 import { useParams, Link, useNavigate } from "react-router";
 import { useState, useEffect } from "react";
 import { getActivityById, deleteActivity } from "../../services/activityService";
+import { deleteItem } from "../../services/itemService";
 import { useAuth } from "../../context/AuthContext";
 import MenuList from "../../components/MenuList";
 import CommentSection from "../../components/CommentSection";
+import ItemForm from "../admin/ItemForm";
 
 function ActivityDetails() {
   const [activity, setActivity] = useState(null)
@@ -11,18 +13,22 @@ function ActivityDetails() {
   const { activityId, eventId } = useParams()
   const navigate = useNavigate()
   const { user } = useAuth()
+  const [showItemForm, setShowItemForm] = useState(false)
+  const [editingItemId, setEditingItemId] = useState(null)
+  const [refreshCount, setRefreshCount] = useState(0)
 
   useEffect(() => {
     async function loadActivity() {
       try {
         setActivity(await getActivityById(eventId, activityId));
+        setError(null);
       } catch (err) {
         setError(err.response?.data?.message || err.message);
       }
     }
 
     loadActivity();
-  }, [eventId, activityId]);
+  }, [eventId, activityId, refreshCount]);
 
   async function handleDeleteActivity() {
     try {
@@ -31,6 +37,21 @@ function ActivityDetails() {
     } catch (err) {
       setError(err.response?.data?.message || err.message);
     }
+  }
+
+  async function handleDeleteItem(itemId) {
+    try {
+      await deleteItem(eventId, activityId, itemId);
+      setRefreshCount((count) => count + 1);
+    } catch (err) {
+      setError(err.response?.data?.message || err.message);
+    }
+  }
+
+  function handleItemSaved() {
+    setShowItemForm(false);
+    setEditingItemId(null);
+    setRefreshCount((count) => count + 1);
   }
 
   return (
@@ -43,7 +64,41 @@ function ActivityDetails() {
         <p>Date: {activity.startDate ? new Date(activity.startDate).toLocaleDateString() : null} - {activity.endDate ? new Date(activity.endDate).toLocaleDateString() : null}</p>
         <p>Location: {activity.location}</p>
         <p>Menu: </p>
-        <MenuList menuItems={activity.menu} />
+        <MenuList
+          menuItems={activity.menu}
+          isAdmin={user?.role === "admin"}
+          onEdit={(itemId) => {
+            setEditingItemId(itemId);
+            setShowItemForm(true);
+          }}
+          onDelete={handleDeleteItem}
+        />
+        <div>
+          {user?.role === "admin" ? (
+            <div>
+              <h2>Items</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingItemId(null);
+                  setShowItemForm(true);
+                }}
+              >
+                Create Item
+              </button>
+              {showItemForm ? (
+                <ItemForm
+                  itemId={editingItemId}
+                  onSaved={handleItemSaved}
+                  onCancel={() => {
+                    setShowItemForm(false);
+                    setEditingItemId(null);
+                  }}
+                />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
 
         <p>Photo: {activity.photo && activity.photo.length > 0 ? activity.photo.join(", ") : "No photos"}</p>
         {user?.role === 'admin' ? <>
