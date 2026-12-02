@@ -30,11 +30,12 @@ function UpdateComment({ comment, onUpdated }) {
   }
 
   return (
-    <div className="update-comment">
+    <div className="flex flex-wrap gap-2">
       {isEditing ? (
         <>
           <input
             type="text"
+            className="w-auto flex-1"
             value={updatedComment.description}
             onChange={(e) =>
               setUpdatedComment({
@@ -46,6 +47,7 @@ function UpdateComment({ comment, onUpdated }) {
 
           <input
             type="number"
+            className="w-24"
             min="0"
             max="5"
             value={updatedComment.stars}
@@ -58,13 +60,12 @@ function UpdateComment({ comment, onUpdated }) {
           />
 
           <button onClick={handleUpdate}>Save</button>
-        &emsp;
-          <button onClick={() => setIsEditing(false)}>
+          <button type="button" onClick={() => setIsEditing(false)}>
             Cancel
           </button>
         </>
       ) : (
-        <button onClick={() => setIsEditing(true)}>
+        <button type="button" onClick={() => setIsEditing(true)}>
           Edit
         </button>
       )}
