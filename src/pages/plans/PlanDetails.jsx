@@ -29,12 +29,12 @@ function PlanDetails() {
       <p>Total Ratings: {plans.starsCount}</p>
 
       <h2>Activities</h2>
-      {plans.activities.map((activity) => (
-        <div key={activity._id}>
-          <h3>{activity.name}</h3>
-          <p>Location: {activity.location}</p>
-          <p>Date: {activity.date}</p>
-          <p>Time: {activity.time}</p>
+      {plans.activities.map((oneActivity) => (
+        <div key={oneActivity._id}>
+          <h3>{oneActivity.name}</h3>
+          <p>Location: {oneActivity.location}</p>
+          <p>Date: {oneActivity.date}</p>
+          <p>Time: {oneActivity.time}</p>
         </div>
       ))}
     </div>
