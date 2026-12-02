@@ -175,6 +175,13 @@ function ActivityForm() {
         <button type="submit" disabled={loading}>
           {loading ? "Saving..." : isEditing ? "Save changes" : "Create activity"}
         </button>
+        <button
+          type="button"
+          onClick={() => navigate(`/events/${eventId}`)}
+          disabled={loading}
+        >
+          Cancel
+        </button>
       </form>
       {error ? <p className="error">{error}</p> : null}
     </div>

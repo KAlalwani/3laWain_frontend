@@ -45,6 +45,11 @@ export async function updateEventRating(eventId, stars) {
   return response.data;
 }
 
+export async function getMyEventRating(eventId) {
+  const response = await api.get(`/events/${eventId}/stars/mine`);
+  return response.data.stars;
+}
+
 export async function getSavedEvents() {
   const response = await api.get("/events/saved");
   return response.data;
