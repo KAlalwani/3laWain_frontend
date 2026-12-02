@@ -1,5 +1,6 @@
 import api from './api';
-
+import { useAuth } from "../context/AuthContext";
+import axios from "axios";
 export async function createComment(eventId, activityId, commentBody) {
   const response = await api.post(
     `/events/${eventId}/activities/${activityId}/comments`,
