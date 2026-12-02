@@ -27,6 +27,8 @@ function PlanDetails() {
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const isAdmin = user?.role === "admin";
+  const canInteract = Boolean(user) && !isAdmin;
   const ratingStatusKey = user
     ? `${eventId}:${planId}:${user._id}`
     : null;
@@ -46,7 +48,7 @@ function PlanDetails() {
   }, [eventId, planId, location.key]);
 
   useEffect(() => {
-    if (!user) {
+    if (!canInteract) {
       return;
     }
 
@@ -88,7 +90,7 @@ function PlanDetails() {
     }
 
     loadUserPlanStatus();
-  }, [eventId, planId, user, location.key, ratingStatusKey]);
+  }, [eventId, planId, canInteract, location.key, ratingStatusKey]);
 
   async function handleSave() {
     try {
@@ -138,6 +140,7 @@ function PlanDetails() {
   }
 
   async function handleDelete() {
+    if (!window.confirm("Delete this plan?")) return;
     try {
       await deletePlan(eventId, planId);
       navigate(`/events/${eventId}`);
@@ -167,7 +170,7 @@ function PlanDetails() {
       <p>Average Rating: {plan.averageStars ?? 0}</p>
       <p>Total Ratings: {plan.starsCount ?? 0}</p>
 
-      {user ? (
+      {canInteract ? (
         <>
           <SaveButton
             isSaved={isSaved}
@@ -183,13 +186,13 @@ function PlanDetails() {
                 : "Loading your rating..."}
             </p>
           )}
-          {actionError ? <p className="error">{actionError}</p> : null}
         </>
-      ) : (
+      ) : !user ? (
         <p>
           <Link to="/sign-in" className="text-teal-700 hover:underline">Sign in</Link> to save or rate this plan.
         </p>
-      )}
+      ) : null}
+      {actionError ? <p className="error">{actionError}</p> : null}
 
       <h2>Activities</h2>
       {(plan.activities || []).map((activity, index) => (
@@ -200,9 +203,9 @@ function PlanDetails() {
         </div>
       ))}
 
-      {isOwner ? (
+      {isOwner || isAdmin ? (
         <div className="my-3 flex flex-wrap items-center gap-3">
-          <Link to={`/events/${eventId}/plans/${planId}/edit`} className="inline-block rounded-lg border border-teal-700 bg-white px-4 py-2 text-teal-700 hover:bg-teal-50">Edit Plan</Link>
+          {canInteract ? <Link to={`/events/${eventId}/plans/${planId}/edit`} className="inline-block rounded-lg border border-teal-700 bg-white px-4 py-2 text-teal-700 hover:bg-teal-50">Edit Plan</Link> : null}
           <button type="button" className="border-red-600 bg-white text-red-600 hover:bg-red-50" onClick={handleDelete}>
             Delete Plan
           </button>

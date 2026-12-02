@@ -78,11 +78,12 @@ function EventDetails() {
   const [ratingLoadedFor, setRatingLoadedFor] = useState(null);
   const [ratingLoadFailedFor, setRatingLoadFailedFor] = useState(null);
   const [actionError, setActionError] = useState("");
+  const canInteract = Boolean(user) && user.role !== "admin";
   const ratingStatusKey = user ? `${eventId}:${user._id}` : null;
 
   // check if the logged in user already saved this event
   useEffect(() => {
-    if (!user) return;
+    if (!canInteract) return;
 
     async function checkSaved() {
       const [savedResult, ratingResult] = await Promise.allSettled([
@@ -118,7 +119,7 @@ function EventDetails() {
     }
 
     checkSaved();
-  }, [user, eventId, ratingStatusKey]);
+  }, [canInteract, eventId, ratingStatusKey]);
 
   async function handleSave() {
     try {
@@ -242,7 +243,7 @@ function EventDetails() {
           ⭐ {event.averageStars} ({event.starsCount})
         </p>
 
-        {user ? (
+        {canInteract ? (
           <>
             <SaveButton
               isSaved={isSaved}
@@ -258,9 +259,9 @@ function EventDetails() {
                   : "Loading your rating..."}
               </p>
             )}
-            {actionError ? <p>{actionError}</p> : null}
           </>
         ) : null}
+        {actionError ? <p>{actionError}</p> : null}
 
         <p className="mb-3">{event.description}</p>
         <p>Start Date: {new Date(event.startDate).toLocaleDateString()}</p>
@@ -368,12 +369,14 @@ function EventDetails() {
               ))}
             </ul>
           )}
-          <button
-            type="button"
-            onClick={() => navigate(`/events/${eventId}/plans/new`)}
-          >
-            Add Plan
-          </button>
+          {user?.role !== "admin" ? (
+            <button
+              type="button"
+              onClick={() => navigate(`/events/${eventId}/plans/new`)}
+            >
+              Add Plan
+            </button>
+          ) : null}
         </section>
       </main>
     </div>

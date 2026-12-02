@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
+import UserRoute from "./components/UserRoute";
 import NotFound from "./pages/NotFound";
 import ProfilePage from "./pages/ProfilePage";
 
@@ -38,9 +39,9 @@ function App() {
         <Route
           path="/profile"
           element={
-            <ProtectedRoute>
+            <UserRoute>
               <ProfilePage />
-            </ProtectedRoute>
+            </UserRoute>
           }
         />
 
@@ -62,9 +63,9 @@ function App() {
         <Route
           path="/events/:eventId/plans/new"
           element={
-            <ProtectedRoute>
+            <UserRoute>
               <PlanForm />
-            </ProtectedRoute>
+            </UserRoute>
           }
         />
         <Route
@@ -74,9 +75,9 @@ function App() {
         <Route
           path="/events/:eventId/plans/:planId/edit"
           element={
-            <ProtectedRoute>
+            <UserRoute>
               <PlanForm />
-            </ProtectedRoute>
+            </UserRoute>
           }
         />
 
