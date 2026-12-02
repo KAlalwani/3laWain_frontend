@@ -14,7 +14,6 @@ const initialForm = {
   startDate: "",
   endDate: "",
   location: "",
-  menu: "",
   category: "",
 };
 
@@ -49,8 +48,6 @@ function ActivityForm() {
           startDate: activity.startDate?.slice(0, 10) || "",
           endDate: activity.endDate?.slice(0, 10) || "",
           location: activity.location || "",
-          menu:
-            activity.menu?.map((item) => item._id || item).join(", ") || "",
           category: activity.category?.join(", ") || "",
         });
         setPhotos(activity.photo || []);
@@ -92,7 +89,6 @@ function ActivityForm() {
       startDate: form.startDate,
       endDate: form.endDate,
       location: form.location.trim(),
-      menu: splitList(form.menu),
       category: splitList(form.category),
       photo: photoUrls,
       photoOrder,
@@ -166,11 +162,6 @@ function ActivityForm() {
           />
           <br />
 
-        <label>
-          Menu item IDs &emsp;
-        </label>
-          <input name="menu" value={form.menu} onChange={handleChange} required />
-<br />
         <label>
           Categories: &emsp;
 

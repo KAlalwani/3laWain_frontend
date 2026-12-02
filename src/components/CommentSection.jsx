@@ -81,6 +81,7 @@ function CommentSection() {
     }
 
     async function handleDeleteComment(commentId) {
+        if (!window.confirm("Delete this comment?")) return;
         try {
             await deleteComment(eventId, activityId, commentId);
             await loadComments();

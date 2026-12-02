@@ -170,6 +170,7 @@ function EventDetails() {
   }
 
   async function handleDeleteLocation(locationId) {
+    if (!window.confirm("Remove this location from the event?")) return;
     try {
       await deleteLocation(eventId, locationId);
       setEvent((current) => ({
@@ -179,7 +180,7 @@ function EventDetails() {
         ),
       }));
     } catch (err) {
-      setError(err.response?.data?.message || err.message);
+      setActionError(err.response?.data?.message || err.message);
     }
   }
 
@@ -336,6 +337,7 @@ function EventDetails() {
               </button>
               {showLocationForm ? (
                 <LocationForm
+                  key={editingLocationId ?? "new"}
                   locationId={editingLocationId}
                   onSaved={handleLocationSaved}
                   onCancel={() => {
