@@ -1,7 +1,11 @@
 import api from "./api";
+import { withPhotoUploads } from "./mediaService";
 
-export async function createEvent(eventBody) {
-  const response = await api.post("/events", eventBody);
+export async function createEvent(eventBody, photoFiles = []) {
+  const response = await api.post(
+    "/events",
+    withPhotoUploads(eventBody, photoFiles),
+  );
   return response.data;
 }
 
@@ -15,8 +19,11 @@ export async function getEventById(eventId) {
   return response.data;
 }
 
-export async function updateEventById(eventId, eventBody) {
-  const response = await api.put(`/events/${eventId}`, eventBody);
+export async function updateEventById(eventId, eventBody, photoFiles = []) {
+  const response = await api.put(
+    `/events/${eventId}`,
+    withPhotoUploads(eventBody, photoFiles),
+  );
   return response.data;
 }
 

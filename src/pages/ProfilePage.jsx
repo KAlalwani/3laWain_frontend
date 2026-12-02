@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
+import PlanList from "../components/PlanList";
 import { getSavedEvents } from "../services/eventService";
 import { getMyComments } from "../services/commentService";
 import { getMyPlans, getSavedPlans } from "../services/planService";
@@ -12,41 +13,6 @@ const dataLoaders = [
   ["Comments", getMyComments],
 ];
 
-function PlanList({ plans, emptyMessage }) {
-  if (plans.length === 0) {
-    return <p>{emptyMessage}</p>;
-  }
-
-  return (
-    <ul>
-      {plans.map((plan) => {
-        const eventId = plan.oneEvent?._id || plan.oneEvent;
-        const planLink = eventId
-          ? `/events/${eventId}/plans/${plan._id}`
-          : null;
-
-        return (
-          <li key={plan._id}>
-            {planLink ? (
-              <Link to={planLink}>
-                {plan.oneEvent?.title || "View plan"}
-              </Link>
-            ) : (
-              "Plan"
-            )}
-            <p>
-              ⭐ {plan.averageStars ?? 0} ({plan.starsCount ?? 0} ratings)
-            </p>
-            {plan.createdAt
-              ? ` — created ${new Date(plan.createdAt).toLocaleDateString()}`
-              : ""}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
 function ProfilePage() {
   const { user } = useAuth();
   const location = useLocation();
@@ -56,10 +22,13 @@ function ProfilePage() {
     plans: [],
     comments: [],
   });
-  const [errors, setErrors] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [errors, setErrors] = useState({});
+  const [loadedLocationKey, setLoadedLocationKey] = useState(null);
+  const loading = loadedLocationKey !== location.key;
 
   useEffect(() => {
+    let isCurrent = true;
+
     async function loadProfileData() {
       const results = await Promise.allSettled(
         dataLoaders.map(([, load]) => load()),
@@ -70,28 +39,37 @@ function ProfilePage() {
         plans: [],
         comments: [],
       };
-      const nextErrors = [];
+      const nextErrors = {};
       const keys = ["savedEvents", "savedPlans", "plans", "comments"];
 
       results.forEach((result, index) => {
         if (result.status === "fulfilled") {
           nextData[keys[index]] = result.value;
         } else {
-          nextErrors.push(
-            `${dataLoaders[index][0]}: ${
-              result.reason.response?.data?.message || result.reason.message
-            }`,
-          );
+          nextErrors[dataLoaders[index][0]] =
+            result.reason.response?.data?.message || result.reason.message;
         }
       });
 
-      setProfileData(nextData);
-      setErrors(nextErrors);
-      setLoading(false);
+      if (isCurrent) {
+        setProfileData(nextData);
+        setErrors(nextErrors);
+        setLoadedLocationKey(location.key);
+      }
     }
 
     loadProfileData();
+
+    return () => {
+      isCurrent = false;
+    };
   }, [location.key]);
+
+  const visibleErrors = loading
+    ? []
+    : Object.entries(errors).map(
+        ([label, message]) => `${label}: ${message}`,
+      );
 
   return (
     <main>
@@ -108,9 +86,9 @@ function ProfilePage() {
       </dl>
 
       {loading ? <p>Loading profile activity...</p> : null}
-      {errors.length ? (
+      {visibleErrors.length ? (
         <ul className="error" role="alert">
-          {errors.map((error) => (
+          {visibleErrors.map((error) => (
             <li key={error}>{error}</li>
           ))}
         </ul>
@@ -118,7 +96,9 @@ function ProfilePage() {
 
       <section>
         <h2>Saved events</h2>
-        {profileData.savedEvents.length ? (
+        {loading ? (
+          <p>Loading saved events...</p>
+        ) : errors["Saved events"] ? null : profileData.savedEvents.length ? (
           <ul>
             {profileData.savedEvents.map((event) => (
               <li key={event._id}>
@@ -140,34 +120,60 @@ function ProfilePage() {
         <PlanList
           plans={profileData.savedPlans}
           emptyMessage="No saved plans."
+          loading={loading}
+          hasError={Boolean(errors["Saved plans"])}
         />
       </section>
 
       <section>
         <h2>Your plans</h2>
-        <PlanList plans={profileData.plans} emptyMessage="You have no plans." />
+        <PlanList
+          plans={profileData.plans}
+          emptyMessage="You have no plans."
+          loading={loading}
+          hasError={Boolean(errors["Your plans"])}
+        />
       </section>
 
       <section>
         <h2>Comments made</h2>
-        {profileData.comments.length ? (
+        {loading ? (
+          <p>Loading comments...</p>
+        ) : errors.Comments ? null : profileData.comments.length ? (
           <ul>
-            {profileData.comments.map((comment) => (
-              <li key={comment._id}>
-                <p>{comment.description}</p>
-                <p>Rating: {comment.stars}/5</p>
-                {comment.activity ? (
-                  <p>Activity: {comment.activity.name}</p>
-                ) : (
-                  <p>Activity no longer available.</p>
-                )}
-                {comment.createdAt ? (
-                  <time dateTime={comment.createdAt}>
-                    {new Date(comment.createdAt).toLocaleDateString()}
-                  </time>
-                ) : null}
-              </li>
-            ))}
+            {profileData.comments.map((comment) => {
+              const activityId = comment.activity?._id;
+              const eventId = comment.event?._id;
+              const commentUrl =
+                activityId && eventId
+                  ? `/events/${eventId}/activities/${activityId}#comment-${comment._id}`
+                  : null;
+
+              return (
+                <li key={comment._id}>
+                  <p>
+                    {commentUrl ? (
+                      <Link to={commentUrl}>
+                        {comment.description || "View your comment"}
+                      </Link>
+                    ) : (
+                      comment.description
+                    )}
+                  </p>
+                  <p>Rating: {comment.stars}/5</p>
+                  {comment.activity ? (
+                    <p>Activity: {comment.activity.name}</p>
+                  ) : (
+                    <p>Activity no longer available.</p>
+                  )}
+                  {comment.createdAt ? (
+                    <time dateTime={comment.createdAt}>
+                      {new Date(comment.createdAt).toLocaleDateString()}
+                    </time>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <p>You have not made any comments.</p>

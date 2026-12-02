@@ -1,4 +1,7 @@
-import api from './api';
+import api from "./api";
+
+const commentsUrl = (eventId, activityId) =>
+  `/events/${eventId}/activities/${activityId}/comments`;
 
 export async function getMyComments() {
   const response = await api.get("/events/my-comments");
@@ -7,50 +10,40 @@ export async function getMyComments() {
 
 export async function createComment(eventId, activityId, commentBody) {
   const response = await api.post(
-    `/events/${eventId}/activities/${activityId}/comments`,
-    commentBody
+    commentsUrl(eventId, activityId),
+    commentBody,
   );
-
   return response.data;
 }
 
 export async function getAllComments(eventId, activityId) {
-  try {
-    const response = await api.get(`/events/${eventId}/activities/${activityId}/comments`);
-    return response.data;
-  } catch (error) {
-    console.error('Error fetching comments:', error);
-    throw error;
-  }
+  const response = await api.get(commentsUrl(eventId, activityId));
+  return response.data;
 }
 
 export async function getCommentById(eventId, activityId, commentId) {
-  try {
-    const response = await api.get(`/events/${eventId}/activities/${activityId}/comments/${commentId}`);
-    return response.data;
-  } catch (error) {
-    console.error(`Error fetching comment with ID ${commentId}:`, error);
-    throw error;
-  }
+  const response = await api.get(
+    `${commentsUrl(eventId, activityId)}/${commentId}`,
+  );
+  return response.data;
 }
 
-export async function updateComment(eventId, activityId, commentId, commentData) {
-  try {
-    const response = await api.put(`/events/${eventId}/activities/${activityId}/comments/${commentId}`, commentData);
-    return response.data;
-  } catch (error) {
-    console.error(`Error updating comment with ID ${commentId}:`, error);
-    throw error;
-  }
+export async function updateComment(
+  eventId,
+  activityId,
+  commentId,
+  commentData,
+) {
+  const response = await api.put(
+    `${commentsUrl(eventId, activityId)}/${commentId}`,
+    commentData,
+  );
+  return response.data;
 }
 
 export async function deleteComment(eventId, activityId, commentId) {
-  try {
-    const response = await api.delete(`/events/${eventId}/activities/${activityId}/comments/${commentId}`);
-    return response.data;
-  } catch (error) {
-    console.error(`Error deleting comment with ID ${commentId}:`, error);
-    throw error;
-  }
+  const response = await api.delete(
+    `${commentsUrl(eventId, activityId)}/${commentId}`,
+  );
+  return response.data;
 }
-

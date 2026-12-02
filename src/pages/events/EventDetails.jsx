@@ -10,12 +10,14 @@ import {
   getMyEventRating,
 } from "../../services/eventService";
 import { deleteLocation } from "../../services/locationService";
-import { useAuth } from "../../context/AuthContext";
 import { getAllPlans } from "../../services/planService";
+import { getMediaUrl } from "../../services/mediaService";
+import { useAuth } from "../../context/useAuth";
 import SaveButton from "../../components/SaveButton";
 import StarRating from "../../components/StarRating";
 import LocationForm from "../admin/LocationForm";
 import ActivityList from "../../pages/activities/ActivityList";
+
 function EventDetails() {
   const { eventId } = useParams();
   const navigate = useNavigate();
@@ -30,14 +32,18 @@ function EventDetails() {
   useEffect(() => {
     async function fetchData() {
       try {
-        const data = await getEventById(eventId);
-        setEvent(data.event);
-
-        const plansResponse = await getAllPlans(eventId);
+        const [eventResponse, plansResponse] = await Promise.all([
+          getEventById(eventId),
+          getAllPlans(eventId),
+        ]);
+        setEvent(eventResponse.event);
         setPlans(plansResponse);
       } catch (err) {
-        console.log(err);
-        setError("Could not load this event");
+        const message =
+          err.response?.data?.message ||
+          err.message ||
+          "Could not load this event";
+        setError(message);
       } finally {
         setLoading(false);
       }
@@ -183,11 +189,10 @@ function EventDetails() {
 
   return (
     <div>
-      <h1>EventDetails</h1>
-      {/* <ActivityCard activity={activity} /> */}
-
       <main>
-        {image ? <img src={image} alt={event.title} width="400" /> : null}
+        {image ? (
+          <img src={getMediaUrl(image)} alt={event.title} width="400" />
+        ) : null}
 
         <h1>{event.title}</h1>
         <p>{event.price === 0 ? "Free" : `${event.price} BHD`}</p>
@@ -233,94 +238,100 @@ function EventDetails() {
           </>
         ) : null}
 
-        <h2>Locations</h2>
-      {(event.locations || []).length === 0 ? (
-        <p>No locations yet.</p>
-      ) : (
-        <ul>
-          {(event.locations || []).map((oneLocation) => (
-            <li key={oneLocation._id}>
-              <h3>{oneLocation.name || "Unnamed location"}</h3>
-              <p>GPS: {oneLocation.gps}</p>
-              {oneLocation.instructions?.length ? (
-                <ul>
-                  {oneLocation.instructions.map((instruction, index) => (
-                    <li key={`${oneLocation._id}-${index}`}>{instruction}</li>
-                  ))}
-                </ul>
+        <section>
+          <h2>Locations</h2>
+          {(event.locations || []).length === 0 ? (
+            <p>No locations yet.</p>
+          ) : (
+            <ul>
+              {(event.locations || []).map((oneLocation) => (
+                <li key={oneLocation._id}>
+                  <h3>{oneLocation.name || "Unnamed location"}</h3>
+                  <p>GPS: {oneLocation.gps}</p>
+                  {oneLocation.instructions?.length ? (
+                    <ul>
+                      {oneLocation.instructions.map(
+                        (instruction, index) => (
+                          <li key={`${oneLocation._id}-${index}`}>
+                            {instruction}
+                          </li>
+                        ),
+                      )}
+                    </ul>
+                  ) : null}
+                  {user?.role === "admin" ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingLocationId(oneLocation._id);
+                          setShowLocationForm(true);
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteLocation(oneLocation._id)}
+                      >
+                        Remove from event
+                      </button>
+                    </>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          )}
+          {user?.role === "admin" ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingLocationId(null);
+                  setShowLocationForm(true);
+                }}
+              >
+                Add Location
+              </button>
+              {showLocationForm ? (
+                <LocationForm
+                  locationId={editingLocationId}
+                  onSaved={handleLocationSaved}
+                  onCancel={() => {
+                    setShowLocationForm(false);
+                    setEditingLocationId(null);
+                  }}
+                />
               ) : null}
-              {user?.role === "admin" ? (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingLocationId(oneLocation._id);
-                      setShowLocationForm(true);
-                    }}
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteLocation(oneLocation._id)}
-                  >
-                    Remove from event
-                  </button>
-                </>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
-      {user?.role === "admin" ? (
-        <>
+            </>
+          ) : null}
+        </section>
+
+        <ActivityList activities={event.activities} eventId={eventId} />
+
+        <section>
+          <h2>Plans</h2>
+          {plans.length === 0 ? (
+            <p>No plans yet.</p>
+          ) : (
+            <ul>
+              {plans.map((onePlan) => (
+                <li key={onePlan._id}>
+                  <Link to={`/events/${eventId}/plans/${onePlan._id}`}>
+                    {onePlan.activities.length} activities
+                  </Link>{" "}
+                  ⭐ {onePlan.averageStars} ({onePlan.starsCount})
+                </li>
+              ))}
+            </ul>
+          )}
           <button
             type="button"
-            onClick={() => {
-              setEditingLocationId(null);
-              setShowLocationForm(true);
-            }}
+            onClick={() => navigate(`/events/${eventId}/plans/new`)}
           >
-            Add Location
+            Add Plan
           </button>
-          {showLocationForm ? (
-            <LocationForm
-              locationId={editingLocationId}
-              onSaved={handleLocationSaved}
-              onCancel={() => {
-                setShowLocationForm(false);
-                setEditingLocationId(null);
-              }}
-            />
-          ) : null}
-        </>
-      ) : null}
-
-       <ActivityList activities={event.activities} eventId={eventId} />
-
-      <h2>Plans</h2>
-      {plans.length === 0 ? (
-        <p>No plans yet.</p>
-      ) : (
-        <ul>
-          {plans.map((onePlan) => (
-            <li key={onePlan._id}>
-              <Link to={`/events/${eventId}/plans/${onePlan._id}`}>
-                {onePlan.activities.length} plans
-              </Link>{" "}
-              ⭐ {onePlan.averageStars} ({onePlan.starsCount})
-            </li>
-          ))}
-        </ul>
-      )}
-      <button
-        type="button"
-        onClick={() => {
-          navigate(`/events/${eventId}/plans/new`);
-        }}
-      >
-        Add Plan
-      </button>
+        </section>
       </main>
     </div>
   );

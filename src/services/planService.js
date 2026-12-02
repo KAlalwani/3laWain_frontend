@@ -3,7 +3,7 @@ import api from "./api";
 const plansUrl = (eventId) => `/events/${eventId}/plans`;
 
 export async function getAllPlans(eventId) {
-  const response = await api.get(`${plansUrl(eventId)}`);
+  const response = await api.get(plansUrl(eventId));
   return response.data;
 }
 
@@ -24,7 +24,7 @@ export async function getPlanById(eventId, planId) {
 }
 
 export async function createPlan(eventId, planBody) {
-  const response = await api.post(`${plansUrl(eventId)}`, planBody);
+  const response = await api.post(plansUrl(eventId), planBody);
   return response.data;
 }
 

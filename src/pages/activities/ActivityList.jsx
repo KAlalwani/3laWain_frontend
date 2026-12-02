@@ -1,26 +1,30 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import ActivityCard from "../../components/ActivityCard";
-import { useAuth } from "../../context/AuthContext";
+import { useAuth } from "../../context/useAuth";
 import { getAllActivities } from "../../services/activityService";
 
-function ActivityList() {
-  const [activities, setActivities] = useState([]);
+function ActivityList({ activities: providedActivities, eventId: eventIdProp }) {
+  const [loadedActivities, setLoadedActivities] = useState([]);
   const [error, setError] = useState("");
-  const { eventId } = useParams();
+  const { eventId: routeEventId } = useParams();
+  const eventId = eventIdProp ?? routeEventId;
   const { user } = useAuth();
+  const activities = providedActivities ?? loadedActivities;
 
   useEffect(() => {
+    if (providedActivities !== undefined) return;
+
     async function loadActivities() {
       try {
-        setActivities(await getAllActivities(eventId));
+        setLoadedActivities(await getAllActivities(eventId));
       } catch (err) {
         setError(err.response?.data?.message || err.message);
       }
     }
 
     loadActivities();
-  }, [eventId]);
+  }, [eventId, providedActivities]);
 
   return (
     <main>

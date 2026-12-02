@@ -146,15 +146,18 @@ function PlanForm() {
               : "Create plan"}
         </button>
         <button
-    type="button"
-    onClick={() => navigate(
-        isEditing
-            ? `/events/${eventId}/plans/${planId}`
-            : `/events/${eventId}`
-    )}
->
-    Cancel
-</button>
+          type="button"
+          onClick={() =>
+            navigate(
+              isEditing
+                ? `/events/${eventId}/plans/${planId}`
+                : `/events/${eventId}`,
+            )
+          }
+          disabled={loading}
+        >
+          Cancel
+        </button>
       </form>
       {error ? <p className="error">{error}</p> : null}
     </div>

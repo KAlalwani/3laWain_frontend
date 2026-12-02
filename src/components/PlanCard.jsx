@@ -1,20 +1,22 @@
-import {Link} from 'react-router'
+import { Link } from "react-router";
 
 function PlanCard({ plan }) {
-    return (
-        <div>
-            <p>Average Rating: {plan.averageStars}</p>
-            <p>Total Ratings: {plan.starsCount}</p>
-            <h4>Activities:</h4>
-            {plan.activities.map((activity, index) => (
-                <div key={activity._id}>
-                    <p>{activity.name}</p>
-                    <p>{plan.descriptions?.[index] || "No description provided."}</p>
-                </div>
-            ))}
-            <Link to={`/events/${plan.oneEvent._id}/plans/${plan._id}`}>View Details</Link>
+  return (
+    <article>
+      <p>Average Rating: {plan.averageStars ?? 0}</p>
+      <p>Total Ratings: {plan.starsCount ?? 0}</p>
+      <h3>Activities</h3>
+      {plan.activities.map((activity, index) => (
+        <div key={activity._id}>
+          <p>{activity.name}</p>
+          <p>{plan.descriptions?.[index] || "No description provided."}</p>
         </div>
-    )
+      ))}
+      <Link to={`/events/${plan.oneEvent._id}/plans/${plan._id}`}>
+        View Details
+      </Link>
+    </article>
+  );
 }
 
-export default PlanCard
+export default PlanCard;

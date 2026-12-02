@@ -27,6 +27,7 @@ function splitList(value) {
 
 function ActivityForm() {
   const [form, setForm] = useState(initialForm);
+  const [photoFiles, setPhotoFiles] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { eventId, activityId } = useParams();
@@ -53,6 +54,7 @@ function ActivityForm() {
           category: activity.category?.join(", ") || "",
           photo: activity.photo?.join(", ") || "",
         });
+        setPhotoFiles([]);
       } catch (err) {
         setError(err.response?.data?.message || err.message);
       }
@@ -66,9 +68,19 @@ function ActivityForm() {
     setForm((current) => ({ ...current, [name]: value }));
   }
 
+  function handlePhotoFilesChange(event) {
+    setPhotoFiles(Array.from(event.target.files || []));
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+
+    if (!splitList(form.photo).length && photoFiles.length === 0) {
+      setError("Add a photo URL or upload at least one image.");
+      return;
+    }
+
     setLoading(true);
 
     const activityData = {
@@ -85,8 +97,8 @@ function ActivityForm() {
 
     try {
       const activity = isEditing
-        ? await updateActivity(eventId, activityId, activityData)
-        : await createActivity(eventId, activityData);
+        ? await updateActivity(eventId, activityId, activityData, photoFiles)
+        : await createActivity(eventId, activityData, photoFiles);
       navigate(`/events/${eventId}/activities/${activity._id}`);
     } catch (err) {
       setError(err.response?.data?.message || err.message);
@@ -169,9 +181,21 @@ function ActivityForm() {
         <br />
         <label>
           Photo URLs: &emsp;
-          <input name="photo" value={form.photo} onChange={handleChange} required />
+          <input name="photo" value={form.photo} onChange={handleChange} />
         </label>
         <br />
+        <label>
+          Upload images:
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            multiple
+            onChange={handlePhotoFilesChange}
+          />
+        </label>
+        {photoFiles.length ? (
+          <p>Selected: {photoFiles.map((file) => file.name).join(", ")}</p>
+        ) : null}
         <button type="submit" disabled={loading}>
           {loading ? "Saving..." : isEditing ? "Save changes" : "Create activity"}
         </button>

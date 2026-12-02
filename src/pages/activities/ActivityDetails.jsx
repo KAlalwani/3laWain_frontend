@@ -1,27 +1,28 @@
-import { useParams, Link, useNavigate } from "react-router";
-import { useState, useEffect } from "react";
-import { getActivityById, deleteActivity } from "../../services/activityService";
-import { deleteItem } from "../../services/itemService";
-import { useAuth } from "../../context/AuthContext";
-import MenuList from "../../components/MenuList";
+import { useEffect, useState } from "react";
+import { Link, useNavigate, useParams } from "react-router";
 import CommentSection from "../../components/CommentSection";
+import MenuList from "../../components/MenuList";
+import { useAuth } from "../../context/useAuth";
+import { getMediaUrl } from "../../services/mediaService";
+import { deleteActivity, getActivityById } from "../../services/activityService";
+import { deleteItem } from "../../services/itemService";
 import ItemForm from "../admin/ItemForm";
 
 function ActivityDetails() {
-  const [activity, setActivity] = useState(null)
-  const [error, setError] = useState(null)
-  const { activityId, eventId } = useParams()
-  const navigate = useNavigate()
-  const { user } = useAuth()
-  const [showItemForm, setShowItemForm] = useState(false)
-  const [editingItemId, setEditingItemId] = useState(null)
-  const [refreshCount, setRefreshCount] = useState(0)
+  const { activityId, eventId } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const [activity, setActivity] = useState(null);
+  const [error, setError] = useState("");
+  const [showItemForm, setShowItemForm] = useState(false);
+  const [editingItemId, setEditingItemId] = useState(null);
+  const [refreshCount, setRefreshCount] = useState(0);
 
   useEffect(() => {
     async function loadActivity() {
       try {
         setActivity(await getActivityById(eventId, activityId));
-        setError(null);
+        setError("");
       } catch (err) {
         setError(err.response?.data?.message || err.message);
       }
@@ -55,27 +56,39 @@ function ActivityDetails() {
   }
 
   return (
-    <div>
+    <main>
       <h1>Activity Details</h1>
       {error ? <p className="error">{error}</p> : null}
-      {activity ? <>
-        <p>Name: {activity.name}</p>
-        <p>Time: {activity.startTime} - {activity.endTime}</p>
-        <p>Date: {activity.startDate ? new Date(activity.startDate).toLocaleDateString() : null} - {activity.endDate ? new Date(activity.endDate).toLocaleDateString() : null}</p>
-        <p>Location: {activity.location}</p>
-        <p>Menu: </p>
-        <MenuList
-          menuItems={activity.menu}
-          isAdmin={user?.role === "admin"}
-          onEdit={(itemId) => {
-            setEditingItemId(itemId);
-            setShowItemForm(true);
-          }}
-          onDelete={handleDeleteItem}
-        />
-        <div>
+      {activity ? (
+        <>
+          <p>Name: {activity.name}</p>
+          <p>
+            Time: {activity.startTime} - {activity.endTime}
+          </p>
+          <p>
+            Date:{" "}
+            {activity.startDate
+              ? new Date(activity.startDate).toLocaleDateString()
+              : null}
+            {activity.startDate && activity.endDate ? " - " : null}
+            {activity.endDate
+              ? new Date(activity.endDate).toLocaleDateString()
+              : null}
+          </p>
+          <p>Location: {activity.location}</p>
+          <h2>Menu</h2>
+          <MenuList
+            menuItems={activity.menu}
+            isAdmin={user?.role === "admin"}
+            onEdit={(itemId) => {
+              setEditingItemId(itemId);
+              setShowItemForm(true);
+            }}
+            onDelete={handleDeleteItem}
+          />
+
           {user?.role === "admin" ? (
-            <div>
+            <section>
               <h2>Items</h2>
               <button
                 type="button"
@@ -96,23 +109,45 @@ function ActivityDetails() {
                   }}
                 />
               ) : null}
-            </div>
+            </section>
           ) : null}
-        </div>
 
-        <p>Photo: {activity.photo && activity.photo.length > 0 ? activity.photo.join(", ") : "No photos"}</p>
-        {user?.role === 'admin' ? <>
-          <Link to={`/admin/events/${eventId}/activities/${activity._id}/edit`} className="text-blue-500 hover:text-blue-700">
-            Edit Activity
-          </Link>
-          <button onClick={handleDeleteActivity} className="text-red-500 hover:text-red-700">
-            Delete Activity
-          </button>
-        </> : null}
-      </> : null}
+          {activity.photo?.length ? (
+            <div>
+              {activity.photo.map((photo, index) => (
+                <img
+                  key={`${photo}-${index}`}
+                  src={getMediaUrl(photo)}
+                  alt={`${activity.name} photo ${index + 1}`}
+                  width="300"
+                />
+              ))}
+            </div>
+          ) : (
+            <p>No photos</p>
+          )}
+          {user?.role === "admin" ? (
+            <>
+              <Link
+                to={`/admin/events/${eventId}/activities/${activity._id}/edit`}
+                className="text-blue-500 hover:text-blue-700"
+              >
+                Edit Activity
+              </Link>
+              <button
+                type="button"
+                onClick={handleDeleteActivity}
+                className="text-red-500 hover:text-red-700"
+              >
+                Delete Activity
+              </button>
+            </>
+          ) : null}
+        </>
+      ) : null}
       <CommentSection comments={activity?.comments || []} />
-    </div>
-  )
+    </main>
+  );
 }
 
-export default ActivityDetails
+export default ActivityDetails;

@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { useParams } from "react-router";
+import { useLocation, useParams } from "react-router";
 import {
     createComment,
     deleteComment,
@@ -17,6 +17,7 @@ function CommentSection() {
     const [error, setError] = useState(null);
 
     const { activityId, eventId } = useParams();
+    const { hash } = useLocation();
 
     async function loadComments() {
         try {
@@ -46,6 +47,15 @@ function CommentSection() {
             isCurrent = false;
         };
     }, [activityId, eventId]);
+
+    useEffect(() => {
+        if (!hash) return;
+
+        const commentElement = document.getElementById(
+            decodeURIComponent(hash.slice(1)),
+        );
+        commentElement?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, [comments, hash]);
 
     async function handleCreateComment() {
         try {
@@ -122,7 +132,7 @@ function CommentSection() {
             ) : (
                 <ul>
                     {comments.map((comment) => (
-                        <li key={comment._id}>
+                        <li key={comment._id} id={`comment-${comment._id}`}>
                             <p>{comment.description}</p>
                             <p>Stars: {comment.stars}</p>
 

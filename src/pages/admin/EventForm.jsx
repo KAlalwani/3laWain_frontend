@@ -33,6 +33,7 @@ function getIds(items = []) {
 
 function EventForm() {
   const [form, setForm] = useState(initialForm);
+  const [photoFiles, setPhotoFiles] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { eventId } = useParams();
@@ -61,6 +62,7 @@ function EventForm() {
           accommodations: (event.accommodations || []).join("\n"),
           photo: (event.photo || []).join("\n"),
         });
+        setPhotoFiles([]);
       } catch (err) {
         setError(err.response?.data?.message || err.message);
       }
@@ -74,9 +76,19 @@ function EventForm() {
     setForm((current) => ({ ...current, [name]: value }));
   }
 
+  function handlePhotoFilesChange(event) {
+    setPhotoFiles(Array.from(event.target.files || []));
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+
+    if (!splitLines(form.photo).length && photoFiles.length === 0) {
+      setError("Add a photo URL or upload at least one image.");
+      return;
+    }
+
     setLoading(true);
 
     const eventData = {
@@ -95,8 +107,8 @@ function EventForm() {
 
     try {
       const savedEvent = isEditing
-        ? await updateEventById(eventId, eventData)
-        : await createEvent(eventData);
+        ? await updateEventById(eventId, eventData, photoFiles)
+        : await createEvent(eventData, photoFiles);
       navigate(`/events/${eventId || savedEvent._id}`);
     } catch (err) {
       setError(err.response?.data?.message || err.message);
@@ -209,9 +221,20 @@ function EventForm() {
             name="photo"
             value={form.photo}
             onChange={handleChange}
-            required
           />
         </label>
+        <label>
+          Upload images
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            multiple
+            onChange={handlePhotoFilesChange}
+          />
+        </label>
+        {photoFiles.length ? (
+          <p>Selected: {photoFiles.map((file) => file.name).join(", ")}</p>
+        ) : null}
         <button type="submit" disabled={loading}>
           {loading
             ? "Saving..."

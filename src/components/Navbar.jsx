@@ -1,20 +1,22 @@
 import { Link } from "react-router";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 function Navbar() {
   const { logout, user } = useAuth();
+
   return (
-    <nav>
-    <Link to="/">Events</Link>
+    <nav aria-label="Main navigation">
+      <Link to="/">Events</Link>
       {user ? (
         <>
           <Link to="/profile">Profile</Link>
-          {/* only the admin can see this link */}
           {user.role === "admin" ? (
             <Link to="/admin/events/new">+ New Event</Link>
           ) : null}
 
-          <button onClick={logout}>Sign Out</button>
+          <button type="button" onClick={logout}>
+            Sign Out
+          </button>
         </>
       ) : (
         <>

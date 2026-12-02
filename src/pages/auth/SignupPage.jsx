@@ -10,32 +10,32 @@ function Signup() {
     password: "",
     passwordConf: "",
   });
-  const [ submitting, setSubmitting ] = useState(false)
+  const [submitting, setSubmitting] = useState(false);
 
   const { username, password, passwordConf } = formData;
 
-  function handleChange(event){
+  function handleChange(event) {
     setError("");
     setFormData({ ...formData, [event.target.name]: event.target.value });
-
   }
 
-
-  async function handleSubmit(event){
+  async function handleSubmit(event) {
     event.preventDefault();
+    setSubmitting(true);
+
     try {
-      setSubmitting(true)
-      await signUp(formData);
-      navigate('/sign-in')
+      await signUp({ username, password });
+      navigate("/sign-in");
     } catch (err) {
-      setError(err.response.data.message);
-      setSubmitting(false)
+      setError(err.response?.data?.message || err.message);
+    } finally {
+      setSubmitting(false);
     }
   }
 
-  function isFormInvalid(){
+  function isFormInvalid() {
     return !(username && password && password === passwordConf);
-  };
+  }
 
   return (
     <main>
@@ -76,8 +76,15 @@ function Signup() {
           />
         </div>
         <div>
-          <button disabled={isFormInvalid() || submitting}>{submitting ? 'Signing up...' : 'Sign Up'}</button>
-          <button onClick={() => navigate("/")}>Cancel</button>
+          <button
+            type="submit"
+            disabled={isFormInvalid() || submitting}
+          >
+            {submitting ? "Signing up..." : "Sign Up"}
+          </button>
+          <button type="button" onClick={() => navigate("/")}>
+            Cancel
+          </button>
         </div>
       </form>
     </main>

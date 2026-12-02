@@ -1,12 +1,9 @@
-import { createContext, useContext, useEffect, useState } from "react";
-
+import { useEffect, useState } from "react";
 import { getCurrentUser, logout } from "../services/authService";
-
-const AuthContext = createContext();
+import { AuthContext } from "./authContext";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -19,12 +16,10 @@ export function AuthProvider({ children }) {
       }
 
       try {
-        const user = await getCurrentUser();
-
-        setUser(user);
+        const currentUser = await getCurrentUser();
+        setUser(currentUser);
       } catch {
         localStorage.removeItem("token");
-
         setUser(null);
       } finally {
         setLoading(false);
@@ -36,7 +31,6 @@ export function AuthProvider({ children }) {
 
   function handleLogout() {
     logout();
-
     setUser(null);
   }
 
@@ -54,7 +48,3 @@ export function AuthProvider({ children }) {
   );
 }
 
-// eslint-disable-next-line react-refresh/only-export-components
-export function useAuth() {
-  return useContext(AuthContext);
-}
