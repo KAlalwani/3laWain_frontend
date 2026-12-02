@@ -6,14 +6,20 @@ function Navbar() {
 
   return (
     <nav className="flex flex-wrap items-center gap-5 bg-teal-800 px-6 py-4 text-white" aria-label="Main navigation">
-      <Link to="/" className="mr-auto font-title text-3xl font-bold text-amber-300">3laWain</Link>
+      <Link to="/" className="mr-auto font-title text-3xl font-bold text-amber-300">
+        3laWain
+        {user?.role === "admin" ? (
+          <span className="ml-2 text-sm font-medium text-white">Admin</span>
+        ) : null}
+      </Link>
       <Link to="/" className="hover:text-amber-300">Events</Link>
       {user ? (
         <>
-          <Link to="/profile" className="hover:text-amber-300">Profile</Link>
           {user.role === "admin" ? (
             <Link to="/admin/events/new" className="hover:text-amber-300">+ New Event</Link>
-          ) : null}
+          ) : (
+            <Link to="/profile" className="hover:text-amber-300">Profile</Link>
+          )}
 
           <button type="button" onClick={logout}>
             Sign Out
