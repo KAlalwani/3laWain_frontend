@@ -19,6 +19,7 @@ import Dashboard from "./pages/Dashboard";
 
 // activities
 import ActivityDetails from "./pages/activities/ActivityDetails";
+import ActivityList from "./pages/activities/ActivityList";
 import ActivityForm from "./pages/admin/ActivityForm";
 import LocationForm from "./pages/admin/LocationForm";
 import ItemForm from "./pages/admin/ItemForm";
@@ -37,6 +38,10 @@ function App() {
         <Route path="/events/:eventId" element={<EventDetails />} />
 
         {/* activities */}
+        <Route
+          path="/events/:eventId/activities"
+          element={<ActivityList />}
+        />
         <Route
           path="/events/:eventId/activities/:activityId"
           element={<ActivityDetails />}
