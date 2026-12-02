@@ -36,6 +36,10 @@ function EventDetails() {
   const image = event.photo && event.photo.length > 0 ? event.photo[0] : null;
 
   return (
+    <div>
+      <h1>EventDetails</h1>
+      {/* <ActivityCard activity={activity} /> */}
+    </div>
     <main>
       {image ? <img src={image} alt={event.title} width="400" /> : null}
 

@@ -1,0 +1,132 @@
+
+import { useState, useEffect } from "react";
+import { useParams } from "react-router";
+import {
+    createComment,
+    deleteComment,
+    getAllComments,
+    updateComment,
+} from "../services/commentService";
+import { useAuth } from "../context/AuthContext";
+import UpdateComment from "./UpdateComment";
+function CommentSection() {
+    const [newComment, setNewComment] = useState({
+        description: "",
+        stars: 0,
+    });
+
+    const [comments, setComments] = useState([]);
+    const [error, setError] = useState(null);
+
+    const { activityId, eventId } = useParams();
+
+    async function loadComments() {
+        try {
+            const fetchedComments = await getAllComments(eventId, activityId);
+            setComments(fetchedComments);
+        } catch (err) {
+            setError(err.response?.data?.message || err.message);
+        }
+    }
+
+    useEffect(() => {
+        loadComments();
+    }, [activityId, eventId]);
+
+    async function handleCreateComment() {
+        try {
+            if (!newComment.description.trim()) {
+                setError("Comment cannot be empty.");
+                return;
+            }
+
+            await createComment(eventId, activityId, {
+                description: newComment.description,
+                stars: Number(newComment.stars),
+            });
+
+            setNewComment({ description: "", stars: 0 });
+            setError(null);
+
+            await loadComments();
+        } catch (err) {
+            setError(err.response?.data?.message || err.message);
+        }
+    }
+
+    async function handleDeleteComment(commentId) {
+        try {
+            await deleteComment(eventId, activityId, commentId);
+            await loadComments();
+        } catch (err) {
+            setError(err.response?.data?.message || err.message);
+        }
+    }
+
+    return (
+        <div className="comment-section">
+            <div>
+                <input
+                    type="text"
+                    placeholder="Add a comment..."
+                    name="description"
+                    value={newComment.description}
+                    onChange={(e) =>
+                        setNewComment({
+                            ...newComment,
+                            description: e.target.value,
+                        })
+                    }
+                />
+
+                <input
+                    type="number"
+                    placeholder="Stars (0-5)"
+                    name="stars"
+                    min="0"
+                    max="5"
+                    value={newComment.stars}
+                    onChange={(e) =>
+                        setNewComment({
+                            ...newComment,
+                            stars: e.target.value,
+                        })
+                    }
+                />
+
+                <button onClick={handleCreateComment}>
+                    Submit
+                </button>
+            </div>
+
+            {error && <p className="error">{error}</p>}
+
+            <h3>Comments</h3>
+
+            {comments.length === 0 ? (
+                <p>No comments yet.</p>
+            ) : (
+                <ul>
+                    {comments.map((comment) => (
+                        <li key={comment._id}>
+                            <p>{comment.description}</p>
+                            <p>Stars: {comment.stars}</p>
+
+                            <div className="flex gap-2">
+                                <UpdateComment
+                                    comment={comment}
+                                    onUpdated={loadComments}
+                                />
+                                <button onClick={() => handleDeleteComment(comment._id)}>
+                                    Delete
+                                </button>
+                                
+                            </div>        </li>
+                    ))}
+                </ul>
+            )}
+        </div>
+    );
+}
+
+export default CommentSection;
