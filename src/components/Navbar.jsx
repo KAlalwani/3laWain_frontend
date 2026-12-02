@@ -5,13 +5,14 @@ function Navbar() {
   const { logout, user } = useAuth();
 
   return (
-    <nav aria-label="Main navigation">
-      <Link to="/">Events</Link>
+    <nav className="flex flex-wrap items-center gap-5 bg-teal-800 px-6 py-4 text-white" aria-label="Main navigation">
+      <Link to="/" className="mr-auto font-title text-3xl font-bold text-amber-300">3laWain</Link>
+      <Link to="/" className="hover:text-amber-300">Events</Link>
       {user ? (
         <>
-          <Link to="/profile">Profile</Link>
+          <Link to="/profile" className="hover:text-amber-300">Profile</Link>
           {user.role === "admin" ? (
-            <Link to="/admin/events/new">+ New Event</Link>
+            <Link to="/admin/events/new" className="hover:text-amber-300">+ New Event</Link>
           ) : null}
 
           <button type="button" onClick={logout}>
@@ -20,8 +21,8 @@ function Navbar() {
         </>
       ) : (
         <>
-          <Link to="/sign-up">Sign Up</Link>
-          <Link to="/sign-in">Sign In</Link>
+          <Link to="/sign-up" className="hover:text-amber-300">Sign Up</Link>
+          <Link to="/sign-in" className="hover:text-amber-300">Sign In</Link>
         </>
       )}
     </nav>
