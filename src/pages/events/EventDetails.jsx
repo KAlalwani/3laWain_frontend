@@ -1,8 +1,107 @@
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router";
+import { getEventById } from "../../services/eventService";
+import api from "../../services/api";
+
 function EventDetails() {
+  const { eventId } = useParams();
+  const [event, setEvent] = useState(null);
+  const [plans, setPlans] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const data = await getEventById(eventId);
+        setEvent(data.event);
+
+        const plansResponse = await api.get(`/events/${eventId}/plans`);
+        setPlans(plansResponse.data);
+      } catch (err) {
+        console.log(err);
+        setError("Could not load this event");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchData();
+  }, [eventId]);
+
+  if (loading) return <p>Loading...</p>;
+  if (error) return <p>{error}</p>;
+  if (!event) return <p>Event not found</p>;
+
+  const image = event.photo && event.photo.length > 0 ? event.photo[0] : null;
+
   return (
-    <div>
-      <h1>EventDetails</h1>
-    </div>
+    <main>
+      {image ? <img src={image} alt={event.title} width="400" /> : null}
+
+      <h1>{event.title}</h1>
+      <p>{event.price === 0 ? "Free" : `${event.price} BHD`}</p>
+      <p>
+        ⭐ {event.averageStars} ({event.starsCount})
+      </p>
+      <p>{event.description}</p>
+      <p>Start Date: {new Date(event.startDate).toLocaleDateString()}</p>
+      <p>End Date: {new Date(event.endDate).toLocaleDateString()}</p>
+      <p>
+        Time: {event.startTime} - {event.endTime}
+      </p>
+
+      {event.accommodations && event.accommodations.length > 0 ? (
+        <>
+          <h3>Accommodations</h3>
+          <ul>
+            {event.accommodations.map((oneAccommodation, index) => (
+              <li key={index}>{oneAccommodation}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+
+      <h2>Locations</h2>
+      <ul>
+        {event.locations.map((oneLocation, index) => (
+          <li key={index}>{oneLocation}</li>
+        ))}
+      </ul>
+
+      <h2>Activities</h2>
+      {event.activities.length === 0 ? (
+        <p>No activities yet.</p>
+      ) : (
+        <ul>
+          {event.activities.map((oneActivity) => (
+            <li key={oneActivity._id}>
+              <Link to={`/events/${eventId}/activities/${oneActivity._id}`}>
+                {oneActivity.name}
+              </Link>{" "}
+              ({oneActivity.startTime} - {oneActivity.endTime}){" "}
+              {oneActivity.location}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <h2>Plans</h2>
+      {plans.length === 0 ? (
+        <p>No plans yet.</p>
+      ) : (
+        <ul>
+          {plans.map((onePlan) => (
+            <li key={onePlan._id}>
+              <Link to={`/events/${eventId}/plans/${onePlan._id}`}>
+                {onePlan.activities.length} activities
+              </Link>{" "}
+              ⭐ {onePlan.averageStars} ({onePlan.starsCount})
+            </li>
+          ))}
+        </ul>
+      )}
+    </main>
   );
 }
 
