@@ -5,6 +5,7 @@ import {
   getActivityById,
   updateActivity,
 } from "../../services/activityService";
+import PhotoEditor from "../../components/PhotoEditor";
 
 const initialForm = {
   name: "",
@@ -15,7 +16,6 @@ const initialForm = {
   location: "",
   menu: "",
   category: "",
-  photo: "",
 };
 
 function splitList(value) {
@@ -27,7 +27,7 @@ function splitList(value) {
 
 function ActivityForm() {
   const [form, setForm] = useState(initialForm);
-  const [photoFiles, setPhotoFiles] = useState([]);
+  const [photos, setPhotos] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { eventId, activityId } = useParams();
@@ -52,9 +52,8 @@ function ActivityForm() {
           menu:
             activity.menu?.map((item) => item._id || item).join(", ") || "",
           category: activity.category?.join(", ") || "",
-          photo: activity.photo?.join(", ") || "",
         });
-        setPhotoFiles([]);
+        setPhotos(activity.photo || []);
       } catch (err) {
         setError(err.response?.data?.message || err.message);
       }
@@ -68,20 +67,23 @@ function ActivityForm() {
     setForm((current) => ({ ...current, [name]: value }));
   }
 
-  function handlePhotoFilesChange(event) {
-    setPhotoFiles(Array.from(event.target.files || []));
-  }
-
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
 
-    if (!splitList(form.photo).length && photoFiles.length === 0) {
-      setError("Add a photo URL or upload at least one image.");
+    if (photos.length === 0) {
+      setError("Upload at least one photo.");
       return;
     }
 
     setLoading(true);
+    const photoFiles = photos.filter((photo) => typeof photo !== "string");
+    const photoUrls = photos.filter((photo) => typeof photo === "string");
+    const photoOrder = photos.map((photo) =>
+      typeof photo === "string"
+        ? { type: "existing", url: photo }
+        : { type: "upload", index: photoFiles.indexOf(photo) },
+    );
 
     const activityData = {
       name: form.name.trim(),
@@ -92,7 +94,8 @@ function ActivityForm() {
       location: form.location.trim(),
       menu: splitList(form.menu),
       category: splitList(form.category),
-      photo: splitList(form.photo),
+      photo: photoUrls,
+      photoOrder,
     };
 
     try {
@@ -179,23 +182,11 @@ function ActivityForm() {
           />
         </label>
         <br />
-        <label>
-          Photo URLs: &emsp;
-          <input name="photo" value={form.photo} onChange={handleChange} />
-        </label>
-        <br />
-        <label>
-          Upload images:
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            multiple
-            onChange={handlePhotoFilesChange}
-          />
-        </label>
-        {photoFiles.length ? (
-          <p>Selected: {photoFiles.map((file) => file.name).join(", ")}</p>
-        ) : null}
+        <PhotoEditor
+          photos={photos}
+          setPhotos={setPhotos}
+          label={form.name || "Activity"}
+        />
         <button type="submit" disabled={loading}>
           {loading ? "Saving..." : isEditing ? "Save changes" : "Create activity"}
         </button>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import {
+  deleteEventById,
   getEventById,
   getSavedEvents,
   saveEvent,
@@ -25,6 +26,7 @@ function EventDetails() {
   const [event, setEvent] = useState(null);
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deletingEvent, setDeletingEvent] = useState(false);
   const [error, setError] = useState("");
   const [showLocationForm, setShowLocationForm] = useState(false);
   const [editingLocationId, setEditingLocationId] = useState(null);
@@ -181,20 +183,59 @@ function EventDetails() {
     }
   }
 
+  async function handleDeleteEvent() {
+    if (!window.confirm(`Delete "${event.title}"? This cannot be undone.`)) {
+      return;
+    }
+
+    setDeletingEvent(true);
+    setActionError("");
+    try {
+      await deleteEventById(eventId);
+      navigate("/");
+    } catch (err) {
+      setActionError(err.response?.data?.message || "Could not delete event");
+    } finally {
+      setDeletingEvent(false);
+    }
+  }
+
   if (loading) return <p>Loading...</p>;
   if (error) return <p>{error}</p>;
   if (!event) return <p>Event not found</p>;
 
-  const image = event.photo && event.photo.length > 0 ? event.photo[0] : null;
+  const photos = event.photo || [];
 
   return (
     <div>
       <main>
-        {image ? (
-          <img src={getMediaUrl(image)} alt={event.title} width="400" />
+        {photos.length ? (
+          <div>
+            {photos.map((photo, index) => (
+              <img
+                key={`${photo}-${index}`}
+                src={getMediaUrl(photo)}
+                alt={`${event.title} photo ${index + 1}`}
+                width="400"
+              />
+            ))}
+          </div>
         ) : null}
 
         <h1>{event.title}</h1>
+        {user?.role === "admin" ? (
+          <div>
+            <Link to={`/admin/events/${eventId}/edit`}>Edit event</Link>
+            <button
+              type="button"
+              onClick={handleDeleteEvent}
+              disabled={deletingEvent}
+              className="text-red-500 hover:text-red-700"
+            >
+              {deletingEvent ? "Deleting..." : "Delete event"}
+            </button>
+          </div>
+        ) : null}
         <p>{event.price === 0 ? "Free" : `${event.price} BHD`}</p>
         <p>
           ⭐ {event.averageStars} ({event.starsCount})

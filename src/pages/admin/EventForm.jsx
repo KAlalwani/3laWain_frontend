@@ -5,6 +5,7 @@ import {
   getEventById,
   updateEventById,
 } from "../../services/eventService";
+import PhotoEditor from "../../components/PhotoEditor";
 
 const initialForm = {
   title: "",
@@ -17,7 +18,6 @@ const initialForm = {
   locations: "",
   activities: "",
   accommodations: "",
-  photo: "",
 };
 
 function splitLines(value) {
@@ -33,7 +33,7 @@ function getIds(items = []) {
 
 function EventForm() {
   const [form, setForm] = useState(initialForm);
-  const [photoFiles, setPhotoFiles] = useState([]);
+  const [photos, setPhotos] = useState([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const { eventId } = useParams();
@@ -60,9 +60,8 @@ function EventForm() {
           locations: getIds(event.locations),
           activities: getIds(event.activities),
           accommodations: (event.accommodations || []).join("\n"),
-          photo: (event.photo || []).join("\n"),
         });
-        setPhotoFiles([]);
+        setPhotos(event.photo || []);
       } catch (err) {
         setError(err.response?.data?.message || err.message);
       }
@@ -76,20 +75,23 @@ function EventForm() {
     setForm((current) => ({ ...current, [name]: value }));
   }
 
-  function handlePhotoFilesChange(event) {
-    setPhotoFiles(Array.from(event.target.files || []));
-  }
-
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
 
-    if (!splitLines(form.photo).length && photoFiles.length === 0) {
-      setError("Add a photo URL or upload at least one image.");
+    if (photos.length === 0) {
+      setError("Upload at least one photo.");
       return;
     }
 
     setLoading(true);
+    const photoFiles = photos.filter((photo) => typeof photo !== "string");
+    const photoUrls = photos.filter((photo) => typeof photo === "string");
+    const photoOrder = photos.map((photo) =>
+      typeof photo === "string"
+        ? { type: "existing", url: photo }
+        : { type: "upload", index: photoFiles.indexOf(photo) },
+    );
 
     const eventData = {
       title: form.title.trim(),
@@ -102,7 +104,8 @@ function EventForm() {
       locations: splitLines(form.locations),
       activities: splitLines(form.activities),
       accommodations: splitLines(form.accommodations),
-      photo: splitLines(form.photo),
+      photo: photoUrls,
+      photoOrder,
     };
 
     try {
@@ -215,26 +218,11 @@ function EventForm() {
             onChange={handleChange}
           />
         </label>
-        <label>
-          Photo URLs (one per line)
-          <textarea
-            name="photo"
-            value={form.photo}
-            onChange={handleChange}
-          />
-        </label>
-        <label>
-          Upload images
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
-            multiple
-            onChange={handlePhotoFilesChange}
-          />
-        </label>
-        {photoFiles.length ? (
-          <p>Selected: {photoFiles.map((file) => file.name).join(", ")}</p>
-        ) : null}
+        <PhotoEditor
+          photos={photos}
+          setPhotos={setPhotos}
+          label={form.title || "Event"}
+        />
         <button type="submit" disabled={loading}>
           {loading
             ? "Saving..."
