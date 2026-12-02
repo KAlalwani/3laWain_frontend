@@ -37,10 +37,8 @@ function ActivityDetails() {
       {error ? <p className="error">{error}</p> : null}
       {activity ? <>
         <p>Name: {activity.name}</p>
-        <p>Start Time: {activity.startTime}</p>
-        <p>End Time: {activity.endTime}</p>
-        <p>Start Date: {activity.startDate ? new Date(activity.startDate).toLocaleDateString() : null}</p>
-        <p>End Date: {activity.endDate ? new Date(activity.endDate).toLocaleDateString() : null}</p>
+        <p>Time: {activity.startTime} - {activity.endTime}</p>
+        <p>Date: {activity.startDate ? new Date(activity.startDate).toLocaleDateString() : null} - {activity.endDate ? new Date(activity.endDate).toLocaleDateString() : null}</p>
         <p>Location: {activity.location}</p>
         <p>Menu: <br />
           {activity.menu && activity.menu.length > 0 ? activity.menu.map((item) => item.name+": "+ item.price+"BD").join(", ") : "No menu items"}</p>
