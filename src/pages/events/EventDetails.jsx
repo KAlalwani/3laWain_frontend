@@ -66,27 +66,51 @@ function EventDetails() {
 
   const [isSaved, setIsSaved] = useState(false);
   const [myStars, setMyStars] = useState(0);
+  const [hasRated, setHasRated] = useState(false);
+  const [ratingLoadedFor, setRatingLoadedFor] = useState(null);
+  const [ratingLoadFailedFor, setRatingLoadFailedFor] = useState(null);
   const [actionError, setActionError] = useState("");
+  const ratingStatusKey = user ? `${eventId}:${user._id}` : null;
 
   // check if the logged in user already saved this event
   useEffect(() => {
     if (!user) return;
 
     async function checkSaved() {
-      try {
-        const [savedEvents, rating] = await Promise.all([
-          getSavedEvents(),
-          getMyEventRating(eventId),
-        ]);
-        setIsSaved(savedEvents.some((oneEvent) => oneEvent._id === eventId));
-        setMyStars(rating);
-      } catch (err) {
-        setActionError(err.response?.data?.message || "Could not load your event status");
+      const [savedResult, ratingResult] = await Promise.allSettled([
+        getSavedEvents(),
+        getMyEventRating(eventId),
+      ]);
+      const errors = [];
+
+      if (savedResult.status === "fulfilled") {
+        setIsSaved(
+          savedResult.value.some((oneEvent) => oneEvent._id === eventId),
+        );
+      } else {
+        errors.push(
+          savedResult.reason?.response?.data?.message ||
+            "Could not load saved events",
+        );
       }
+
+      if (ratingResult.status === "fulfilled") {
+        setMyStars(ratingResult.value.stars);
+        setHasRated(ratingResult.value.hasRated);
+        setRatingLoadedFor(ratingStatusKey);
+      } else {
+        setRatingLoadFailedFor(ratingStatusKey);
+        errors.push(
+          ratingResult.reason?.response?.data?.message ||
+            "Could not load your event rating",
+        );
+      }
+
+      setActionError(errors.join(". "));
     }
 
     checkSaved();
-  }, [user, eventId]);
+  }, [user, eventId, ratingStatusKey]);
 
   async function handleSave() {
     try {
@@ -120,16 +144,13 @@ function EventDetails() {
 
   async function handleRate(stars) {
     try {
-      try {
+      if (hasRated) {
+        await updateEventRating(eventId, stars);
+      } else {
         await rateEvent(eventId, stars);
-      } catch (err) {
-        if (err.response?.status === 409) {
-          await updateEventRating(eventId, stars);
-        } else {
-          throw err;
-        }
       }
       setMyStars(stars);
+      setHasRated(true);
       setActionError("");
 
       // refresh average stars and count
@@ -181,7 +202,15 @@ function EventDetails() {
               onSave={handleSave}
               onUnsave={handleUnsave}
             />
-            <StarRating value={myStars} onRate={handleRate} />
+            {ratingLoadedFor === ratingStatusKey ? (
+              <StarRating value={myStars} onRate={handleRate} />
+            ) : (
+              <p>
+                {ratingLoadFailedFor === ratingStatusKey
+                  ? "Your rating could not be loaded."
+                  : "Loading your rating..."}
+              </p>
+            )}
             {actionError ? <p>{actionError}</p> : null}
           </>
         ) : null}

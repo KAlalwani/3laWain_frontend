@@ -72,7 +72,7 @@ export async function getMyPlanRating(eventId, planId) {
   const response = await api.get(
     `${plansUrl(eventId)}/${planId}/stars/mine`,
   );
-  return response.data.stars;
+  return response.data;
 }
 
 export async function getSavedPlans() {

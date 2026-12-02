@@ -18,12 +18,18 @@ function PlanDetails() {
   const [plan, setPlan] = useState(null);
   const [isSaved, setIsSaved] = useState(false);
   const [myStars, setMyStars] = useState(0);
+  const [hasRated, setHasRated] = useState(false);
+  const [ratingLoadedFor, setRatingLoadedFor] = useState(null);
+  const [ratingLoadFailedFor, setRatingLoadFailedFor] = useState(null);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
   const { eventId, planId } = useParams();
   const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const ratingStatusKey = user
+    ? `${eventId}:${planId}:${user._id}`
+    : null;
 
   useEffect(() => {
     async function fetchPlan() {
@@ -66,8 +72,11 @@ function PlanDetails() {
       }
 
       if (ratingResult.status === "fulfilled") {
-        setMyStars(ratingResult.value);
+        setMyStars(ratingResult.value.stars);
+        setHasRated(ratingResult.value.hasRated);
+        setRatingLoadedFor(ratingStatusKey);
       } else {
+        setRatingLoadFailedFor(ratingStatusKey);
         errors.push(
           ratingResult.reason?.response?.data?.message ||
             ratingResult.reason?.message ||
@@ -79,7 +88,7 @@ function PlanDetails() {
     }
 
     loadUserPlanStatus();
-  }, [eventId, planId, user, location.key]);
+  }, [eventId, planId, user, location.key, ratingStatusKey]);
 
   async function handleSave() {
     try {
@@ -113,17 +122,13 @@ function PlanDetails() {
 
   async function handleRate(stars) {
     try {
-      try {
+      if (hasRated) {
+        await updatePlanRating(eventId, planId, stars);
+      } else {
         await ratePlan(eventId, planId, stars);
-      } catch (err) {
-        if (err.response?.status === 409) {
-          await updatePlanRating(eventId, planId, stars);
-        } else {
-          throw err;
-        }
       }
-
       setMyStars(stars);
+      setHasRated(true);
       setActionError("");
       const response = await getPlanById(eventId, planId);
       setPlan(response.plan);
@@ -169,7 +174,15 @@ function PlanDetails() {
             onSave={handleSave}
             onUnsave={handleUnsave}
           />
-          <StarRating value={myStars} onRate={handleRate} />
+          {ratingLoadedFor === ratingStatusKey ? (
+            <StarRating value={myStars} onRate={handleRate} />
+          ) : (
+            <p>
+              {ratingLoadFailedFor === ratingStatusKey
+                ? "Your rating could not be loaded."
+                : "Loading your rating..."}
+            </p>
+          )}
           {actionError ? <p className="error">{actionError}</p> : null}
         </>
       ) : (
