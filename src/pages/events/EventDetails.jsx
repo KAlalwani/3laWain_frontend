@@ -262,7 +262,7 @@ function EventDetails() {
           {plans.map((onePlan) => (
             <li key={onePlan._id}>
               <Link to={`/events/${eventId}/plans/${onePlan._id}`}>
-                {onePlan.activities.length} activities
+                {onePlan.activities.length} plans
               </Link>{" "}
               ⭐ {onePlan.averageStars} ({onePlan.starsCount})
             </li>
