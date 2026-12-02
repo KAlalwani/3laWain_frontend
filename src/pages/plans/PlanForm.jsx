@@ -145,6 +145,16 @@ function PlanForm() {
               ? "Save changes"
               : "Create plan"}
         </button>
+        <button
+    type="button"
+    onClick={() => navigate(
+        isEditing
+            ? `/events/${eventId}/plans/${planId}`
+            : `/events/${eventId}`
+    )}
+>
+    Cancel
+</button>
       </form>
       {error ? <p className="error">{error}</p> : null}
     </div>
