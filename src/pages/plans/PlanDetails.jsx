@@ -162,22 +162,17 @@ function PlanDetails() {
 
   return (
     <main>
-      <h1>Plan Details</h1>
-      {plan.oneEvent ? (
-        <p>
-          Event: <Link to={`/events/${eventId}`} className="text-teal-700 hover:underline">{plan.oneEvent.title}</Link>
-        </p>
-      ) : null}
-      <p>Average Rating: {plan.averageStars ?? 0}</p>
-      <p>Total Ratings: {plan.starsCount ?? 0}</p>
-
+      
       {canInteract ? (
         <>
-          <SaveButton
-            isSaved={isSaved}
-            onSave={handleSave}
-            onUnsave={handleUnsave}
-          />
+        <div className=" flex flex-wrap items-center justify-between">
+          <h1>Plan Details</h1>
+            <SaveButton
+              isSaved={isSaved}
+              onSave={handleSave}
+              onUnsave={handleUnsave}
+            />
+        </div>
           {ratingLoadedFor === ratingStatusKey ? (
             <StarRating value={myStars} onRate={handleRate} />
           ) : (
@@ -189,11 +184,23 @@ function PlanDetails() {
           )}
         </>
       ) : !user ? (
+        <div>
+          <h1>Plan Details</h1>
+          <p>
+            <Link to="/sign-in" className="text-teal-700 hover:underline">Sign in</Link> to save or rate this plan.
+          </p>
+        </div>
+      ) : <h1>Plan Details</h1>}
+      {actionError ? <p className="error">{actionError}</p> : null}
+      {plan.oneEvent ? (
         <p>
-          <Link to="/sign-in" className="text-teal-700 hover:underline">Sign in</Link> to save or rate this plan.
+          Event: <Link to={`/events/${eventId}`} className="text-teal-700 hover:underline">{plan.oneEvent.title}</Link>
         </p>
       ) : null}
-      {actionError ? <p className="error">{actionError}</p> : null}
+      <p>Average Rating: {plan.averageStars ?? 0}</p>
+      <p>Total Ratings: {plan.starsCount ?? 0}</p>
+
+      
 
       <h2>Activities</h2>
       <ActivityTimeline

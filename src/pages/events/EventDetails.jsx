@@ -240,7 +240,15 @@ function EventDetails() {
               </button>
             </div>
           </div>
-        ) : <h1>{event.title}</h1>}
+        ) : <div className=" flex flex-wrap items-center justify-between">
+          <h1>{event.title}</h1>
+          <SaveButton
+              isSaved={isSaved}
+              onSave={handleSave}
+              onUnsave={handleUnsave}
+            />
+        </div> 
+        }
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3 w-full">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-45">
@@ -255,33 +263,34 @@ function EventDetails() {
           </div>
         </div>
 
-        {canInteract ? (
-          <>
-            <SaveButton
-              isSaved={isSaved}
-              onSave={handleSave}
-              onUnsave={handleUnsave}
-            />
-            {ratingLoadedFor === ratingStatusKey ? (
-              <StarRating value={myStars} onRate={handleRate} />
-            ) : (
-              <p>
-                {ratingLoadFailedFor === ratingStatusKey
-                  ? "Your rating could not be loaded."
-                  : "Loading your rating..."}
-              </p>
-            )}
-          </>
-        ) : null}
-        {actionError ? <p>{actionError}</p> : null}
+        
 
-        <p className="mb-3">{event.description}</p>
-        <p>Start Date: {new Date(event.startDate).toLocaleDateString()}</p>
-        <p>End Date: {new Date(event.endDate).toLocaleDateString()}</p>
-        <p>
-          Time: {event.startTime} - {event.endTime}
-        </p>
-
+        <div>
+          <p className="mb-3">{event.description}</p>
+          <p>Start Date: {new Date(event.startDate).toLocaleDateString()}</p>
+          <p>End Date: {new Date(event.endDate).toLocaleDateString()}</p>
+          <p>
+            Time: {event.startTime} - {event.endTime}
+          </p>
+        </div>
+<div className="flex">
+  <div className="mt-3 ml-auto">
+    {canInteract && (
+      <>
+        {ratingLoadedFor === ratingStatusKey ? (
+          <StarRating value={myStars} onRate={handleRate} />
+        ) : (
+          <p>
+            {ratingLoadFailedFor === ratingStatusKey
+              ? "Your rating could not be loaded."
+              : "Loading your rating..."}
+          </p>
+        )}
+      </>
+    )}
+    {actionError && <p>{actionError}</p>}
+  </div>
+</div>
         {event.accommodations && event.accommodations.length > 0 ? (
           <>
             <h3 className="mt-4">Accommodations</h3>
@@ -370,7 +379,18 @@ function EventDetails() {
         <ActivityList activities={event.activities} eventId={eventId} />
 
         <section>
-          <h2>Plans</h2>
+          
+          {user?.role !== "admin" ? (
+            <div className="my-3 flex flex-wrap items-center justify-between">
+              <h2>Plans</h2>
+              <button
+                type="button"
+                onClick={() => navigate(`/events/${eventId}/plans/new`)}
+              >
+                Add Plan
+              </button>
+            </div>
+          ) : <h2>Plans</h2>}
           {plans.length === 0 ? (
             <p>No plans yet.</p>
           ) : (
@@ -385,14 +405,7 @@ function EventDetails() {
               ))}
             </ul>
           )}
-          {user?.role !== "admin" ? (
-            <button
-              type="button"
-              onClick={() => navigate(`/events/${eventId}/plans/new`)}
-            >
-              Add Plan
-            </button>
-          ) : null}
+          
         </section>
       </main>
     </div>
