@@ -59,6 +59,20 @@ function ActivityDetails() {
 
   return (
     <main>
+      {activity.photo?.length ? (
+            <div className="my-6 flex gap-3 overflow-x-auto">
+              {activity.photo.map((photo, index) => (
+                <img
+                  key={`${photo}-${index}`}
+                  src={getMediaUrl(photo)}
+                  alt={`${activity.name} photo ${index + 1}`}
+                  className="h-72 rounded-xl object-cover"
+                />
+              ))}
+            </div>
+          ) : (
+            <p>No photos</p>
+          )}
       <h1>Activity Details</h1>
       {error ? <p className="error">{error}</p> : null}
       {activity ? (
@@ -115,20 +129,7 @@ function ActivityDetails() {
             </section>
           ) : null}
 
-          {activity.photo?.length ? (
-            <div className="my-6 flex gap-3 overflow-x-auto">
-              {activity.photo.map((photo, index) => (
-                <img
-                  key={`${photo}-${index}`}
-                  src={getMediaUrl(photo)}
-                  alt={`${activity.name} photo ${index + 1}`}
-                  className="h-72 rounded-xl object-cover"
-                />
-              ))}
-            </div>
-          ) : (
-            <p>No photos</p>
-          )}
+          
           {user?.role === "admin" ? (
             <>
               <Link
