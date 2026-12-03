@@ -64,6 +64,20 @@ function PlanForm() {
     }
   }
 
+  function moveActivity(index, offset) {
+    setSelectedActivityIds((current) => {
+      const destination = index + offset;
+      if (destination < 0 || destination >= current.length) return current;
+
+      const reordered = [...current];
+      [reordered[index], reordered[destination]] = [
+        reordered[destination],
+        reordered[index],
+      ];
+      return reordered;
+    });
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
@@ -99,7 +113,7 @@ function PlanForm() {
       <h1>{isEditing ? "Edit Plan" : "Create Plan"}</h1>
       <form onSubmit={handleSubmit}>
         <fieldset>
-          <legend>Choose activities and describe each one</legend>
+          <legend>Choose activities</legend>
           {activities.length === 0 ? (
             <p>No activities are available for this event yet.</p>
           ) : (
@@ -117,26 +131,70 @@ function PlanForm() {
                     />
                     {activity.name}
                   </label>
-                  {isSelected ? (
-                    <label>
-                      Description for {activity.name}
-                      <textarea
-                        value={descriptions[activity._id] || ""}
-                        onChange={(event) =>
-                          setDescriptions((current) => ({
-                            ...current,
-                            [activity._id]: event.target.value,
-                          }))
-                        }
-                        required
-                      />
-                    </label>
-                  ) : null}
                 </div>
               );
             })
           )}
         </fieldset>
+        <section>
+          <h2 className="mt-0">Plan order and descriptions</h2>
+          {selectedActivityIds.length === 0 ? (
+            <p>Select activities above to add them to your plan.</p>
+          ) : (
+            <ol className="ml-3 border-l-2 border-teal-200">
+              {selectedActivityIds.map((activityId, index) => {
+                const activity = activities.find(
+                  (item) => item._id === activityId,
+                );
+                return (
+                  <li
+                    key={activityId}
+                    className="relative ml-6 pb-6 last:pb-0"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="absolute -left-[2.05rem] top-1 h-4 w-4 rounded-full border-2 border-white bg-teal-600 ring-2 ring-teal-600"
+                    />
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <h3>{activity?.name || "Activity"}</h3>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => moveActivity(index, -1)}
+                          disabled={index === 0}
+                          aria-label={`Move ${activity?.name || "activity"} up`}
+                        >
+                          Move up
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveActivity(index, 1)}
+                          disabled={index === selectedActivityIds.length - 1}
+                          aria-label={`Move ${activity?.name || "activity"} down`}
+                        >
+                          Move down
+                        </button>
+                      </div>
+                    </div>
+                    <label>
+                      Description for {activity?.name || "activity"}
+                      <textarea
+                        value={descriptions[activityId] || ""}
+                        onChange={(event) =>
+                          setDescriptions((current) => ({
+                            ...current,
+                            [activityId]: event.target.value,
+                          }))
+                        }
+                        required
+                      />
+                    </label>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
         <br />
         <button type="submit" disabled={loading}>
           {loading

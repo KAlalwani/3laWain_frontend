@@ -21,6 +21,8 @@ function EventCard({ event }) {
           ⭐ {event.averageStars || 0} ({event.starsCount || 0})
         </p>
       </div>
+        <p>{event.description}</p>
+
 
     </Link>
   );

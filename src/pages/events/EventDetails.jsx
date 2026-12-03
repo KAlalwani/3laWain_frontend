@@ -224,24 +224,36 @@ function EventDetails() {
           </div>
         ) : null}
 
-        <h1>{event.title}</h1>
+        
         {user?.role === "admin" ? (
-          <div className="my-3 flex flex-wrap items-center gap-3">
-            <Link to={`/admin/events/${eventId}/edit`} className="inline-block rounded-lg border border-teal-700 bg-white px-4 py-2 text-teal-700 hover:bg-teal-50">Edit event</Link>
-            <button
-              type="button"
-              onClick={handleDeleteEvent}
-              disabled={deletingEvent}
-              className="border-red-600 bg-white text-red-600 hover:bg-red-50"
-            >
-              {deletingEvent ? "Deleting..." : "Delete event"}
-            </button>
+          <div className="my-3 flex flex-wrap items-center justify-between">
+            <h1>{event.title}</h1>
+            <div className="flex gap-3">
+              <Link to={`/admin/events/${eventId}/edit`} className="inline-block rounded-lg border border-teal-700 bg-white px-4 py-2 text-teal-700 hover:bg-teal-50">Edit event</Link>
+              <button
+                type="button"
+                onClick={handleDeleteEvent}
+                disabled={deletingEvent}
+                className="border-red-600 bg-white text-red-600 hover:bg-red-50"
+              >
+                {deletingEvent ? "Deleting..." : "Delete event"}
+              </button>
+            </div>
           </div>
-        ) : null}
-        <p>{event.priceLabel || (event.price === 0 ? "Free" : `${event.price} BHD`)}</p>
-        <p>
-          ⭐ {event.averageStars} ({event.starsCount})
-        </p>
+        ) : <h1>{event.title}</h1>}
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3 w-full">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-45">
+              <p>{event.priceLabel || (event.price === 0 ? "Free" : `${event.price} BHD`)}</p>
+              <p>
+                ⭐ {event.averageStars} ({event.starsCount})
+              </p>
+            </div>
+          
+          <div className="w-full">
+          </div>
+          </div>
+        </div>
 
         {canInteract ? (
           <>

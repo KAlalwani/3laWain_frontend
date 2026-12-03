@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { useAuth } from "../../context/useAuth";
 import SaveButton from "../../components/SaveButton";
 import StarRating from "../../components/StarRating";
+import ActivityTimeline from "../../components/ActivityTimeline";
 import {
   deletePlan,
   getMyPlanRating,
@@ -195,17 +196,14 @@ function PlanDetails() {
       {actionError ? <p className="error">{actionError}</p> : null}
 
       <h2>Activities</h2>
-      {(plan.activities || []).map((activity, index) => (
-        <div key={activity._id || activity} className="mb-3 rounded-lg border border-slate-200 bg-white p-4">
-          <h3>{activity.name || "Activity"}</h3>
-          <p>{plan.descriptions?.[index] || "No description provided."}</p>
-          {activity.location ? <p>Location: {activity.location}</p> : null}
-        </div>
-      ))}
+      <ActivityTimeline
+        activities={plan.activities || []}
+        descriptions={plan.descriptions || []}
+      />
 
-      {isOwner || isAdmin ? (
+      {isOwner ? (
         <div className="my-3 flex flex-wrap items-center gap-3">
-          {canInteract ? <Link to={`/events/${eventId}/plans/${planId}/edit`} className="inline-block rounded-lg border border-teal-700 bg-white px-4 py-2 text-teal-700 hover:bg-teal-50">Edit Plan</Link> : null}
+          <Link to={`/events/${eventId}/plans/${planId}/edit`} className="inline-block rounded-lg border border-teal-700 bg-white px-4 py-2 text-teal-700 hover:bg-teal-50">Edit Plan</Link>
           <button type="button" className="border-red-600 bg-white text-red-600 hover:bg-red-50" onClick={handleDelete}>
             Delete Plan
           </button>
