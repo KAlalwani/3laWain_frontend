@@ -294,7 +294,34 @@ function EventDetails() {
         ) : null}
 
         <section>
-          <h2>Locations</h2>
+          {user?.role === "admin" ? (
+            <>
+              <div className="mb-3 flex items-center justify-between">
+                <h2>Locations</h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingLocationId(null);
+                    setShowLocationForm(true);
+                  }}
+                >
+                  Add Location
+                </button>
+              </div>
+              {showLocationForm ? (
+                <LocationForm
+                  key={editingLocationId ?? "new"}
+                  locationId={editingLocationId}
+                  onSaved={handleLocationSaved}
+                  onCancel={() => {
+                    setShowLocationForm(false);
+                    setEditingLocationId(null);
+                  }}
+                />
+              ) : null}
+            </>
+          ) :           <h2>Locations</h2>
+}
           {(event.locations || []).length === 0 ? (
             <p>No locations yet.</p>
           ) : (
@@ -337,30 +364,7 @@ function EventDetails() {
               ))}
             </ul>
           )}
-          {user?.role === "admin" ? (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingLocationId(null);
-                  setShowLocationForm(true);
-                }}
-              >
-                Add Location
-              </button>
-              {showLocationForm ? (
-                <LocationForm
-                  key={editingLocationId ?? "new"}
-                  locationId={editingLocationId}
-                  onSaved={handleLocationSaved}
-                  onCancel={() => {
-                    setShowLocationForm(false);
-                    setEditingLocationId(null);
-                  }}
-                />
-              ) : null}
-            </>
-          ) : null}
+          
         </section>
 
         <ActivityList activities={event.activities} eventId={eventId} />

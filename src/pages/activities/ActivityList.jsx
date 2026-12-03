@@ -28,12 +28,15 @@ function ActivityList({ activities: providedActivities, eventId: eventIdProp }) 
 
   return (
     <section>
-      <h2>Activities</h2>
+      
       {user?.role === "admin" ? (
-        <Link to={`/admin/events/${eventId}/activities/new`} className="inline-block rounded-lg border border-teal-700 bg-white px-4 py-2 text-teal-700 hover:bg-teal-50">
-          Create Activity
-        </Link>
-      ) : null}
+        <div className="my-3 flex flex-wrap items-center justify-between">
+          <h2>Activities</h2>
+          <Link to={`/admin/events/${eventId}/activities/new`} className="inline-block rounded-lg border border-teal-700 bg-white px-4 py-2 text-teal-700 hover:bg-teal-50">
+            Create Activity
+          </Link>
+        </div>
+      ) : <h2>Activities</h2>}
       {error ? <p className="error">{error}</p> : null}
       {!error && activities.length === 0 ? <p>No activities found.</p> : null}
       <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
